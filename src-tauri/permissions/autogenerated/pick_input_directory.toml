@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-pick-input-directory"
+description = "Enables the pick_input_directory command without any pre-configured scope."
+commands.allow = ["pick_input_directory"]
+
+[[permission]]
+identifier = "deny-pick-input-directory"
+description = "Denies the pick_input_directory command without any pre-configured scope."
+commands.deny = ["pick_input_directory"]

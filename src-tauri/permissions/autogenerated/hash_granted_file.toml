@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-hash-granted-file"
+description = "Enables the hash_granted_file command without any pre-configured scope."
+commands.allow = ["hash_granted_file"]
+
+[[permission]]
+identifier = "deny-hash-granted-file"
+description = "Denies the hash_granted_file command without any pre-configured scope."
+commands.deny = ["hash_granted_file"]

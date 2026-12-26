@@ -1,0 +1,4 @@
+Original user-provided archive
+File: FileForge_Desktop_FULL_HANDOFF_2026-12-22.zip
+SHA-256: ba7befd8e6bcd043fcba62ea1ae7dc773f972f26e92b868a432ef97d5df1808c
+This fingerprint identifies the input archive reviewed for this handoff.

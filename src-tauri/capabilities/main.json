@@ -1,0 +1,15 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "main-capability",
+  "description": "Merge the directory broker permission into the existing main capability; retain only reviewed core permissions.",
+  "windows": [
+    "main"
+  ],
+  "permissions": [
+    "core:event:allow-listen",
+    "core:event:allow-unlisten",
+    "allow-directory-broker",
+    "allow-secure-file-picker-and-hash",
+    "allow-output-directory-grant"
+  ]
+}

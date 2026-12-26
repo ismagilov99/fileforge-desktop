@@ -1,0 +1,15 @@
+{
+  "scripts": {
+    "tauri": "tauri",
+    "desktop:vite-dev": "vite --config vite.desktop.config.ts --host 127.0.0.1",
+    "desktop:vite-build": "vite build --config vite.desktop.config.ts",
+    "desktop:dev": "tauri dev",
+    "desktop:build": "tauri build"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "2.13.0"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.13.1"
+  }
+}

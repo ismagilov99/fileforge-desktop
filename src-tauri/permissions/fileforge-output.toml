@@ -1,0 +1,7 @@
+[[permission]]
+identifier = "allow-output-directory-grant"
+description = "Allows native destination-folder selection and revocation of a window-bound opaque output-directory grant. No write, publish, or arbitrary-path command is exposed."
+commands.allow = [
+  "pick_output_directory",
+  "revoke_output_directory"
+]

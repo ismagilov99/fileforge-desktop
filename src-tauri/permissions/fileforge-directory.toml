@@ -1,0 +1,9 @@
+[[permission]]
+identifier = "allow-directory-broker"
+description = "Allows a native-picked directory grant, bounded listing, owner-bound scan cancellation and revocation. No arbitrary path APIs are exposed."
+commands.allow = [
+  "pick_input_directory",
+  "list_input_directory",
+  "cancel_directory_scan",
+  "revoke_input_directory"
+]

@@ -1,0 +1,6 @@
+{
+  "identifier": "default",
+  "description": "Minimal capability set: core defaults plus native file dialogs.",
+  "windows": ["main"],
+  "permissions": ["core:default", "dialog:default"]
+}

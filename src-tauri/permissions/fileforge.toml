@@ -1,0 +1,4 @@
+[[permission]]
+identifier = "allow-secure-file-picker-and-hash"
+description = "Allows native-picked file grants, cancellable one-shot SHA-256, and revocation of the caller window's own grants."
+commands.allow = ["pick_input_file", "hash_granted_file", "cancel_native_hash", "revoke_file_grant"]

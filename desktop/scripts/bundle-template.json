@@ -1,0 +1,19 @@
+﻿{
+  "active": true,
+  "targets": ["nsis", "msi"],
+  "icon": [],
+  "publisher": "FileForge",
+  "copyright": "Copyright (c) 2026 FileForge",
+  "category": "Productivity",
+  "shortDescription": "FileForge - локальная мастерская файлов",
+  "longDescription": "FileForge: архивы, изображения, текст, хеш-суммы. Все вычисления выполняются на устройстве.",
+  "windows": {
+    "webviewInstallMode": { "type": "downloadBootstrapper" },
+    "nsis": {
+      "installMode": "currentUser",
+      "languages": ["Russian", "English"],
+      "displayLanguageSelector": true
+    },
+    "wix": { "language": "ru-RU" }
+  }
+}

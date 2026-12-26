@@ -1,0 +1,84 @@
+name: Windows Desktop security gates
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: windows-desktop-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows-msvc:
+    runs-on: windows-2025
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24.22.3
+
+      - name: Install and verify the pinned npm release
+        shell: pwsh
+        run: |
+          npm install --global npm@11.19.1
+          if ((node --version) -ne 'v24.22.3') { throw "Unexpected Node version: $(node --version)" }
+          if ((npm --version) -ne '11.19.1') { throw "Unexpected npm version: $(npm --version)" }
+
+      - name: Activate the x64 MSVC and Windows SDK environment
+        uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # v1.13.0
+        with:
+          arch: amd64
+
+      - name: Install the pinned Rust MSVC toolchain
+        shell: pwsh
+        run: |
+          rustup toolchain install 1.92.0 --profile minimal --component rustfmt --component clippy --target x86_64-pc-windows-msvc
+          rustup default 1.92.0-x86_64-pc-windows-msvc
+          if (-not ((rustup toolchain list) -match '^1\.92\.0-x86_64-pc-windows-msvc')) { throw 'Pinned Rust 1.92.0 MSVC toolchain is not installed.' }
+
+      - name: Install pinned Rust dependency security scanners
+        shell: pwsh
+        run: |
+          cargo install cargo-audit --version 0.23.0 --locked
+          cargo install cargo-deny --version 0.22.3 --locked
+          if (-not (Get-Command cargo-audit.exe -ErrorAction SilentlyContinue)) { throw 'cargo-audit 0.23.0 installation is missing.' }
+          if (-not (Get-Command cargo-deny.exe -ErrorAction SilentlyContinue)) { throw 'cargo-deny 0.22.3 installation is missing.' }
+
+      - name: Run dependency-free processing codec and CRC regressions
+        run: npm run test:processing-core
+      - name: Run the independent SQLite operation-journal regression suite
+        run: python scripts/test_operation_journal.py -v
+
+      - name: Run the complete Windows source, Rust, frontend and Tauri gates
+        shell: pwsh
+        run: ./docs/desktop/AUDIT/WINDOWS_VALIDATION.ps1 -RepoRoot $env:GITHUB_WORKSPACE
+
+      - name: Compile and exercise ZIP parser/extractor fixtures
+        run: npm run test:zip-processing
+
+      - name: Check WCAG AA contrast for all theme text tokens
+        run: npm run check:theme-contrast && npm run test:theme-contrast
+      - name: Verify browser and Windows application icon lineage and visual shell
+        run: npm run test:visual-assets
+
+      - name: Upload lockfiles, manifest, SBOM and Windows installers
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fileforge-windows-validation-${{ github.run_number }}
+          path: |
+            package-lock.json
+            src-tauri/Cargo.lock
+            MANIFEST.sha256
+            ${{ runner.temp }}/fileforge-sbom.cdx.json
+            ${{ runner.temp }}/FileForge/Build/target/release/bundle/
+          if-no-files-found: error
+          retention-days: 14

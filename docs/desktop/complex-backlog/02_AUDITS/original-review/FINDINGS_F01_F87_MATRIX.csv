@@ -1,0 +1,88 @@
+﻿ID,Triage_has_ID,Disposition,Evidence_or_limitation
+F-01,YES,WITHDRAWN,Auditor withdrew finding; do not reintroduce.
+F-02,YES,WITHDRAWN,Auditor withdrew finding; do not reintroduce.
+F-03,YES,UNCONFIRMED,No compiler/Clippy output proves this; only actual toolchain diagnostics can settle it.
+F-04,YES,CORRECTED IN SOURCE; runtime unverified,Central NTSTATUS -> io::ErrorKind mapping; directory opened as file maps to InvalidInput. Rust/Windows tests not run.
+F-05,YES,OPEN / TOOLCHAIN REQUIRED,Cargo.lock and cargo metadata --locked must be generated/resolved on pinned Windows toolchain; no cargo/rustc in this environment.
+F-06,YES,CONTEXT-DEPENDENT / INTENTIONALLY DEFERRED,ZIP/copy dependencies are intentionally absent while output mutations are disabled; add dependencies together with reviewed Output Broker and engines.
+F-07,YES,CORRECTED IN DESIGN/SOURCE; runtime unverified,"Manifest uses WAL/NORMAL during scan, then checkpoint, DELETE/FULL and quick_check before seal; Windows stress not run."
+F-08,YES,CORRECTED IN SOURCE; runtime unverified,SQLite page query is moved into spawn_blocking; responsiveness not measured on Windows.
+F-09,YES,PARTIAL / OPEN — user-order sequencing not implemented,"Lexical sorting is removed and scan-local native enumeration order is preserved. There is no multi-root selection session, no global selection seq at each add event, and no sequence shared across multiple files/folders. Requirement 6 remains NOT IMPLEMENTED."
+F-10,YES,OPEN / NOT IMPLEMENTED,Current file picker is single-file; multi-file selection/session manifest does not exist.
+F-11,YES,OPEN / RUNTIME MATRIX REQUIRED,"Filesystem/API behavior for attributes, SUBST roots, FAT32/exFAT/ReFS/removable/MTP is not measured."
+F-12,YES,CORRECTED IN SOURCE; runtime unverified,Directory handles share read/write/delete; file handles keep read-only sharing. Runtime behavior needs Windows test.
+F-13,YES,CORRECTED IN SOURCE; runtime unverified,SHA-256 uses operation ID/cancellation token between chunks and discards cancelled result; blocked OS read cannot be interrupted.
+F-14,YES,PARTIAL,Picker result is discarded if window closed and grant issuance is serialized; OS-native dialog itself is not interruptible.
+F-15,NO,UNKNOWN — original wording absent,No standalone description/status for F-15 in the supplied handoff; the original full F-01…F-87 report is absent.
+F-16,YES,OPEN / NOT IMPLEMENTED,Private manifest scratch data lacks application-level encryption; crash-orphan startup scavenger not verified.
+F-17,YES,OPEN / NOT IMPLEMENTED / RUNTIME REQUIRED,Dedicated WebView navigation guard is absent/not runtime-proven.
+F-18,YES,CONTEXT-DEPENDENT / NOT TREATED AS BLOCKER,Constant-time lookup is not justified for random 122-bit grant IDs; hash-map lookup is not treated as a security blocker in the supplied triage.
+F-19,YES,CORRECTED IN SOURCE; runtime unverified,App exit cancels operations and revokes grants; Tauri lifecycle reasoning is recorded in triage.
+F-20,YES,OPEN / DATA MODEL GAP,Sanitized/truncated display names lack collision disambiguators and full raw UTF-16 names in DTO.
+F-21,YES,OPEN / FUTURE PARALLEL I/O SAFETY,"File::try_clone shares underlying cursor; current hash uses one reader, but future parallel readers need positional I/O."
+F-22,YES,OPEN / RE-AUDIT WITH OUTPUT BROKER,Legacy ZIP/copy output path concerns are quarantined; do not re-enable. Review replacement writer after Output Broker.
+F-23,YES,OPEN / RE-AUDIT WITH OUTPUT BROKER,Same legacy output-path condition; safe rewrite/publish transaction does not exist.
+F-24,YES,OPEN / RE-AUDIT WITH OUTPUT BROKER,Same legacy output-path condition; archive merge conflict/order policy not implemented.
+F-25,YES,CORRECTED IN CONFIG/SOURCE; build unverified,Desktop HTML policy replacements fail closed with exact-match postconditions.
+F-26,YES,CORRECTED IN CONFIG/SOURCE; build unverified,Desktop Vite dev server binds 127.0.0.1:5173 with strictPort.
+F-27,YES,CORRECTED IN CONFIG/SOURCE; build unverified,Desktop config resolves object/function/async function Vite configs before mergeConfig.
+F-28,YES,CORRECTED IN SOURCE,Manifest generator excludes dependency/build/cache/target paths.
+F-29,YES,CORRECTED IN SOURCE,Source bundle generator chooses a fence longer than any embedded backtick run and includes extensionless text/manifest files.
+F-30,YES,OPEN / TOOLCHAIN / LOCKFILE,cargo metadata --locked/Cargo.lock must be run on pinned Windows lane; missing Cargo.lock is release gate but not itself proof of verifier defect.
+F-31,YES,HISTORICAL / CONTEXT-DEPENDENT,Related to superseded Stage 01/02 reference source snapshots; active integrated tree is the source of truth.
+F-32,YES,OPEN / SECURITY SCAN NOT RUN,"SBOM, cargo audit and cargo deny not executed; deny.toml exists."
+F-33,YES,OPEN / INTEGRATION CLEAN-TREE CHECK,Confirm upstream integration scripts leave clean committed tree after refreshing lockfiles/manifests.
+F-34,YES,OPEN / DOCUMENTATION CLEANUP,No matching stale test name in active tree; history/reference removal needs an explicit record.
+F-35,YES,OPEN / DOCUMENTATION CLEANUP,Historical ADR/STATUS records need a complete pass; not build inputs.
+F-36,YES,OPEN / WINDOWS FILESYSTEM MATRIX,"Attribute-tag queries, SUBST roots, filesystem/media behavior require actual Windows tests."
+F-37,YES,CORRECTED IN SOURCE; tests not run,Unsafe raw pointer retained across Vec mutation replaced by a bounds-checked slice parser; Rust/Miri/fuzz not run.
+F-38,YES,CORRECTED IN SOURCE; runtime unverified,"Manifest enforces ancestry, non-empty components, sibling uniqueness and bounded ancestry depth."
+F-39,YES,PARTIAL,"Discovery avoids opening each leaf file, but locked/unreadable directory nodes can still abort; operation-time skip/report waits for Output Broker."
+F-40,YES,CORRECTED IN SOURCE; runtime unverified,Removed VerifiedFile::into_file to retain pinned ancestor handle invariants.
+F-41,YES,CORRECTED IN SOURCE; runtime unverified,Progress events are emitted to the owning WebView.
+F-42,YES,OPEN / OUTPUT POLICY,"Portable-name classification (reserved DOS names, trailing dot/space, case-fold collisions) is incomplete; no output writer enabled."
+F-43,YES,CORRECTED IN SOURCE; Windows matrix open,Enumeration accepts documented end-of-enumeration codes and no longer treats ERROR_INVALID_PARAMETER as unsupported FS.
+F-44,YES,OPEN / WINDOWS FILESYSTEM MATRIX,Same runtime-dependent filesystem/API matrix as F-11/F-36.
+F-45,YES,CORRECTED IN SOURCE; ACL runtime open,Cache bootstrap uses least-privilege rights and escalates FILE_ADD_SUBDIRECTORY only on immediate parent; parent identity rechecked.
+F-46,YES,CORRECTED IN SOURCE; performance runtime open,Sort-key heap removed; reverse rowid staging preserves discovery order; stress/benchmark not run.
+F-47,YES,PARTIAL,Free-space reserve/manifest estimate and quick_check added; estimate is heuristic and disk-full tests are absent.
+F-48,YES,CORRECTED IN SOURCE,Grant expiry is an absolute Unix-millisecond decimal string.
+F-49,YES,PARTIAL,"DFS stack reuses pinned directory handles, but open_file_entry still reconstructs a chain per file."
+F-50,YES,OPEN / PERFORMANCE VALIDATION,Multiple metadata information-class queries remain; performance on wide/deep trees not measured.
+F-51,YES,CORRECTED IN SOURCE; performance runtime open,Staging children transferred with one ordered INSERT…SELECT and transactional delete.
+F-52,YES,CORRECTED IN CONFIG; build unverified,Desktop output is isolated to dist-desktop; Tauri frontendDist points there.
+F-53,YES,PARTIAL,Release hardening and Clippy lint policy are added; Clippy gate was not run.
+F-54,YES,CORRECTED IN SOURCE,"MIT license, .gitignore and .editorconfig added."
+F-55,YES,OPEN / SECURITY SCAN NOT RUN,"SBOM, cargo audit and cargo deny not executed."
+F-56,YES,CORRECTED IN CONFIG; runtime unverified,Tauri CSP removes data:; blob: remains for local generated content.
+F-57,YES,CORRECTED IN SOURCE/IPC CONTRACT,Large u64/SQLite i64 counters are serialized as decimal strings; stale IPC contract corrected.
+F-58,YES,OPEN / DOCUMENTATION DRIFT,Two README files serve different purposes but must be reconciled; stale project README notice added.
+F-59,YES,CORRECTED IN DOCUMENTATION,Phase 01 scope was rewritten as historical/superseded; current doc notice added.
+F-60,YES,OPEN / TEST SCOPE LIMITATION,"Static checks verify source/config shape, not semantic Rust compilation or runtime."
+F-61,YES,OPEN / TESTING NOT RUN,"No cargo-fuzz, proptest or Miri run; Rust parser tests exist but were not executed."
+F-62,YES,OPEN / DATA MODEL GAP,Same names/collision disambiguator/full UTF-16 DTO issue as F-20.
+F-63,YES,CORRECTED IN SOURCE; tests not run,Removed silent zero/default and non-test expect paths; errors propagated.
+F-64,YES,PARTIAL,Crate-private GrantResource kind binding and must_use GatePermit added; not a full external sealed-trait design.
+F-65,YES,PARTIAL / DOCUMENT CONFLICT,"Same-handle identity/size/time/attributes and exact byte-count checks exist. Cancellation is also present in picker.rs and registered in Rust/Tauri/TypeScript, contradicting the old triage sentence that it is absent (F-13 describes it). Original full F-65 wording is missing and Windows runtime is unverified; do not close."
+F-66,YES,SCRIPT CORRECTION PRESENT; Windows execution NOT RUN,Validation script builds desktop Vite before Cargo context/check; PowerShell script itself was not executed on Windows.
+F-67,YES,CORRECTED IN SOURCE; runtime unverified,Expired/revoked grant resources are removed under lock but dropped after unlocking.
+F-68,YES,HISTORICAL / CONTEXT-DEPENDENT,Related to superseded reference source snapshots removed from current delivery.
+F-69,YES,CORRECTED IN SOURCE; performance runtime open,Same removal of sort-key heap / reverse rowid traversal as F-46.
+F-70,YES,PARTIAL,Same free-space reserve and manifest estimation as F-47; disk-full tests remain open.
+F-71,YES,CORRECTED IN SOURCE,Non-root manifest entries require non-empty UTF-16 components.
+F-72,YES,CORRECTED IN SOURCE; compile unverified,Windows-only imports cfg-gated; AtomicBool remains available for non-Windows fail-closed stub.
+F-73,YES,OPEN / PRIVACY / CRASH CLEANUP,Same private scratch manifest and unverified crash-orphan scavenger issue as F-16.
+F-74,YES,CORRECTED IN SOURCE; runtime unverified,TypeScript progress subscription validates operation ID and filters unrelated events.
+F-75,NO,UNKNOWN — original wording absent,No standalone description/status for F-75 in the supplied handoff; the original full F-01…F-87 report is absent.
+F-76,NO,UNKNOWN — original wording absent,No standalone description/status in the supplied handoff; F-76 does not occur in any supplied text file.
+F-77,NO,UNKNOWN — original wording absent,No standalone description/status for F-77 in the supplied handoff; the original full F-01…F-87 report is absent.
+F-78,YES,OPEN / NAVIGATION GUARD,Same dedicated WebView navigation guard issue as F-17.
+F-79,NO,UNKNOWN — original wording absent,No standalone description/status for F-79 in the supplied handoff; the original full F-01…F-87 report is absent.
+F-80,YES,CORRECTED IN SOURCE; Windows matrix open,Same enumeration end-of-stream handling correction as F-43.
+F-81,YES,OPEN / DOCUMENTATION CLEANUP,Same absent stale-test reference as F-34.
+F-82,YES,CORRECTED IN SOURCE; tests not run,Removed silent default/expect in directory-chain leaf access; propagate errors.
+F-83,YES,PARTIAL,Same GrantResource kind binding / GatePermit must_use improvement as F-64.
+F-84,YES,CORRECTED IN SOURCE; runtime unverified,App exit cancellation/revocation lifecycle handled with F-19.
+F-85,YES,CONTEXT-DEPENDENT / NOT TREATED AS BLOCKER,Same random 122-bit grant-ID lookup reasoning as F-18.
+F-86,YES,OPEN / PLATFORM TARGET DECISION,staticlib/crate type cannot be changed until desktop/mobile target matrix is confirmed.
+F-87,YES,CORRECTED IN DELIVERY,Superseded Stage 01/02 source snapshots removed from current delivery; does not imply product functionality.

@@ -1,0 +1,375 @@
+/* FileForge Desktop workspace. Loaded only by the Tauri profile. */
+/* Desktop palettes are tuned independently from Web; values sampled from the supplied references. */
+.desktop-app[data-theme="orbital"] {
+  color-scheme: dark;
+  --bg: #0b0f1a;
+  --bg-elevated: #121a27;
+  --surface: #182438;
+  --surface-2: #22324a;
+  --border: #34465f;
+  --border-soft: #26364c;
+  --text: #e5edf5;
+  --text-soft: #b3c3d4;
+  --muted: #9baec0;
+  --accent: #66c1d0;
+  --accent-strong: #dec477;
+  --accent-ink: #102335;
+  --danger: #e08b82;
+  --success: #80c4a4;
+  --warning: #dec477;
+}
+.desktop-app[data-theme="warm-sand"] {
+  color-scheme: light;
+  --bg: #f1ede2;
+  --bg-elevated: #faf6ee;
+  --surface: #fffdf7;
+  --surface-2: #eee7d9;
+  --border: #d5c9b7;
+  --border-soft: #e5dccd;
+  --text: #2a2520;
+  --text-soft: #62594c;
+  --muted: #6b6154;
+  --accent: #94531f;
+  --accent-strong: #7d4d1c;
+  --accent-ink: #fffaf3;
+  --danger: #a9473f;
+  --success: #386749;
+  --warning: #805018;
+}
+.desktop-app[data-theme="obsidian"] {
+  color-scheme: dark;
+  --bg: #070a0e;
+  --bg-elevated: #0e1319;
+  --surface: #141a22;
+  --surface-2: #1c2530;
+  --border: #34404d;
+  --border-soft: #252f3a;
+  --text: #e5e9ed;
+  --text-soft: #b8c2cc;
+  --muted: #a3afbb;
+  --accent: #59c4d5;
+  --accent-strong: #ee6975;
+  --accent-ink: #061014;
+  --danger: #ee6975;
+  --success: #78c9a1;
+  --warning: #d8b477;
+}
+.desktop-app body {
+  min-width: 320px;
+  min-height: 100vh;
+  background: var(--bg);
+  background-attachment: fixed;
+}
+.desktop-app[data-theme="orbital"] body {
+  background:
+    radial-gradient(62rem 40rem at 5% -18%, rgba(80, 148, 181, .12), transparent 65%),
+    radial-gradient(52rem 36rem at 100% 105%, rgba(194, 158, 91, .065), transparent 68%),
+    var(--bg);
+}
+.desktop-app[data-theme="warm-sand"] body {
+  background: radial-gradient(58rem 36rem at 100% -12%, rgba(190, 143, 75, .10), transparent 68%), var(--bg);
+}
+.desktop-app[data-theme="obsidian"] body {
+  background: radial-gradient(56rem 38rem at 100% -12%, rgba(103, 167, 190, .08), transparent 70%), var(--bg);
+}
+.desktop-app .shell { display: flex; width: 100%; min-height: 100vh; flex-direction: column; margin: 0; }
+.desktop-app .topbar {
+  position: sticky;
+  z-index: 20;
+  top: 0;
+  display: flex;
+  min-height: 76px;
+  align-items: center;
+  gap: 20px;
+  padding: 0 22px;
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg-elevated) 94%, transparent);
+  backdrop-filter: blur(18px);
+}
+.desktop-app .brand { min-width: 230px; gap: 12px; }
+.desktop-app .brand-mark {
+  width: 42px; height: 42px; flex: 0 0 42px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--border) 68%, transparent);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 4px 16px rgba(0,0,0,.14);
+}
+.desktop-app .brand-mark img { width: 100%; height: 100%; object-fit: cover; }
+.desktop-app .brand-copy { display: flex; flex-direction: column; gap: 4px; line-height: 1.05; }
+.desktop-app .brand-copy strong { color: var(--text); font-size: 17px; font-weight: 720; letter-spacing: -.035em; }
+.desktop-app .brand-copy small { color: var(--muted); font-size: 10px; letter-spacing: .025em; }
+.desktop-app .topbar-actions { display: flex; min-width: 0; flex: 1; align-items: center; justify-content: flex-end; gap: 9px; }
+.desktop-app .privacy-chip { min-height: 36px; }
+.desktop-app .theme-control select {
+  min-height: 38px; min-width: 164px; padding: 0 32px 0 12px;
+  border: 1px solid var(--border); border-radius: 10px;
+  background: var(--surface); color: var(--text); font-size: 12px;
+}
+.desktop-app .desktop-inspector-toggle { min-height: 38px; padding: 8px 13px; white-space: nowrap; }
+.desktop-app .topbar-folder-button { display: inline-flex; min-height: 38px; align-items: center; justify-content: center; gap: 8px; padding: 8px 13px; white-space: nowrap; }
+.desktop-app .topbar-folder-button svg { width: 16px; height: 16px; flex: 0 0 16px; }
+.desktop-app .workspace {
+  display: grid;
+  height: calc(100vh - 76px - 34px);
+  min-height: 0;
+  flex: 0 0 auto;
+  grid-template-columns: 252px minmax(0, 1fr) 328px;
+  align-items: stretch;
+}
+.desktop-app .sidebar {
+  position: sticky;
+  top: 76px;
+  align-self: start;
+  display: flex;
+  min-width: 0;
+  height: calc(100vh - 76px - 34px);
+  flex-direction: column;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 21px 14px 16px;
+  border-right: 1px solid var(--border-soft);
+  background: linear-gradient(180deg, var(--bg-elevated), color-mix(in srgb, var(--bg-elevated) 76%, var(--bg)));
+  scrollbar-color: var(--border) transparent;
+  scrollbar-width: thin;
+}
+.desktop-app .sidebar-heading { margin: 5px 11px 13px; color: var(--muted); font-size: 9px; font-weight: 750; letter-spacing: .15em; }
+.desktop-app .tabs { display: flex; width: 100%; max-width: none; flex-direction: column; gap: 5px; overflow: visible; margin: 0; padding: 0; border: 0; background: transparent; }
+.desktop-app .tool-nav-item { display: grid; width: 100%; min-width: 0; grid-template-columns: minmax(0, 1fr) 28px; gap: 5px; align-items: center; }
+.desktop-app .tab {
+  position: relative; display: flex; width: 100%; min-width: 0; min-height: 44px;
+  align-items: center; justify-content: flex-start; gap: 12px; padding: 9px 12px;
+  border: 1px solid transparent; border-radius: 10px;
+  color: var(--text-soft); background: transparent; text-align: left; font-size: 12px; font-weight: 560;
+  transition: background .16s ease, border-color .16s ease, color .16s ease;
+}
+.desktop-app .tab:hover { color: var(--text); background: color-mix(in srgb, var(--surface) 78%, transparent); }
+.desktop-app .tab.active {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); color: var(--text);
+  background: linear-gradient(105deg, color-mix(in srgb, var(--accent) 15%, var(--surface)), var(--surface));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.035), 0 5px 16px rgba(0,0,0,.08);
+}
+.desktop-app .tab.active::before {
+  position: absolute; top: 8px; bottom: 8px; left: -1px; width: 3px;
+  border-radius: 0 4px 4px 0; background: linear-gradient(180deg, var(--accent), var(--accent-strong)); content: "";
+}
+.desktop-app .tab-icon { width: 18px; height: 18px; flex: 0 0 18px; color: var(--muted); }
+.desktop-app .tab.active .tab-icon { color: var(--accent); }
+.desktop-app .tab-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.desktop-app .tool-help { width: 27px; height: 27px; flex-basis: 27px; background: color-mix(in srgb, var(--surface) 82%, transparent); }
+.desktop-app .tool-help:hover, .desktop-app .tool-help:focus-visible { border-color: var(--accent); color: var(--accent-strong); }
+.desktop-app .sidebar-footer { display: flex; align-items: center; gap: 10px; margin-top: auto; padding: 14px 9px 4px; border-top: 1px solid var(--border-soft); }
+.desktop-app .sidebar-footer-mark { display: grid; width: 34px; height: 34px; flex: 0 0 34px; place-items: center; border: 1px solid var(--border-soft); border-radius: 10px; background: var(--surface); color: var(--success); }
+.desktop-app .sidebar-footer-mark svg { width: 17px; height: 17px; }
+.desktop-app .sidebar-footer > span:last-child { display: flex; min-width: 0; flex-direction: column; gap: 4px; }
+.desktop-app .sidebar-footer strong { color: var(--text-soft); font-size: 10px; font-weight: 650; }
+.desktop-app .sidebar-footer small { color: var(--muted); font-size: 9px; line-height: 1.4; }
+.desktop-app #appMain { width: 100%; min-width: 0; max-width: none; margin: 0; padding: 17px clamp(18px, 2vw, 30px) 25px; overflow: auto; }
+.desktop-app #appMain > .intro { display: none; }
+.desktop-app .desktop-workspace-header { display: flex; min-height: 50px; align-items: center; justify-content: space-between; gap: 16px; margin: 0 0 13px; padding-bottom: 12px; border-bottom: 1px solid var(--border-soft); }
+.desktop-app .desktop-breadcrumb { display: flex; min-width: 0; align-items: center; gap: 8px; color: var(--muted); font-size: 11px; }
+.desktop-app .desktop-breadcrumb strong { overflow: hidden; color: var(--text); font-size: 12px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+.desktop-app .desktop-workspace-subtitle { margin: 5px 0 0; color: var(--muted); font-size: 10px; line-height: 1.5; }
+.desktop-app .desktop-scope-chip { flex: 0 0 auto; padding: 7px 10px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface); color: var(--text-soft); font-size: 10px; white-space: nowrap; }
+.desktop-app .desktop-readonly-banner { margin: 0 0 16px; padding: 10px 13px; border-color: color-mix(in srgb, var(--warning) 38%, var(--border)); border-radius: 10px; background: color-mix(in srgb, var(--warning) 7%, var(--surface)); color: var(--text-soft); font-size: 10px; line-height: 1.5; }
+.desktop-app .panel { display: none; max-width: none; animation: appear .18s ease-out; }
+.desktop-app .panel.active { display: block; }
+.desktop-app .panel-heading { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 17px; }
+.desktop-app .panel-heading .eyebrow { margin-bottom: 7px; }
+.desktop-app .panel-heading h2 { margin: 0 0 6px; font-size: clamp(19px, 1.8vw, 24px); font-weight: 650; letter-spacing: -.035em; }
+.desktop-app .panel-heading p:not(.eyebrow) { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.55; }
+.desktop-app .dropzone { min-height: 215px; padding: 24px; border-radius: 15px; background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 7%, var(--surface)), var(--surface)); }
+.desktop-app[data-theme="orbital"] .dropzone { background-image: radial-gradient(ellipse at 50% 120%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 65%), linear-gradient(135deg, color-mix(in srgb, var(--accent) 7%, var(--surface)), var(--surface)); }
+.desktop-app .dropzone.dropzone-disabled {
+  cursor: not-allowed;
+  border-style: solid;
+  opacity: .78;
+  filter: saturate(.72);
+}
+.desktop-app .dropzone.dropzone-disabled:hover { border-color: var(--border); transform: none; }
+.desktop-app .dropzone.dropzone-disabled strong { color: var(--text-soft); }
+/* Keep the real file list and previews above the drop target, as in the supplied concepts. */
+.desktop-app #panel-images.active,
+.desktop-app #panel-archive.active,
+.desktop-app #panel-merge.active { display: flex; flex-direction: column; }
+.desktop-app #panel-images > .panel-heading,
+.desktop-app #panel-archive > .panel-heading,
+.desktop-app #panel-merge > .panel-heading { order: 0; }
+.desktop-app #panel-images > .section-row,
+.desktop-app #panel-archive > .section-row,
+.desktop-app #panel-merge > .section-row { order: 1; }
+.desktop-app #panel-images > .file-list,
+.desktop-app #panel-archive > .file-list,
+.desktop-app #panel-merge > .file-list { order: 2; }
+.desktop-app #panel-images > .notice,
+.desktop-app #panel-merge > .notice { order: 3; }
+.desktop-app #panel-images > .dropzone,
+.desktop-app #panel-merge > .dropzone { order: 5; margin-top: 16px; }
+.desktop-app #panel-archive > .archive-directory-select { order: 3; }
+.desktop-app #panel-archive > .archive-tools { order: 4; }
+.desktop-app #panel-archive > .dropzone { order: 5; margin-top: 16px; }
+.desktop-app #imageList:empty,
+.desktop-app #archiveList:empty,
+.desktop-app #mergeList:empty { display: none; }
+.desktop-app #imageList { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 9px; }
+.desktop-app #imageList .file-row { display: grid; min-width: 0; grid-template-columns: minmax(0, 1fr) auto; gap: 7px; padding: 8px; }
+.desktop-app #imageList .file-thumb { grid-column: 1 / -1; width: 100%; height: 100px; border-radius: 8px; object-fit: cover; }
+.desktop-app #imageList .file-row-icon { display: none; }
+.desktop-app #imageList .file-row-body { min-width: 0; }
+.desktop-app #imageList .file-row-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.desktop-app #imageList .remove-button { min-height: 28px; padding: 5px 7px; font-size: 9px; }
+.desktop-app .dropzone { position: relative; isolation: isolate; overflow: hidden; }
+.desktop-app .dropzone > * { position: relative; z-index: 1; }
+.desktop-app .drop-icon svg { width: 27px; height: 27px; }
+.desktop-app[data-theme="orbital"] .dropzone::before {
+  position: absolute; z-index: 0; inset: auto 0 -43% 0; height: 135%; pointer-events: none;
+  background: repeating-radial-gradient(ellipse at 50% 100%, transparent 0 26px, color-mix(in srgb, var(--accent) 17%, transparent) 27px 28px, transparent 29px 58px);
+  content: "";
+}
+.desktop-app[data-theme="warm-sand"] .dropzone::before {
+  position: absolute; z-index: 0; inset: auto 0 -52% 0; height: 150%; pointer-events: none;
+  background: repeating-radial-gradient(ellipse at 50% 100%, transparent 0 32px, color-mix(in srgb, var(--accent) 12%, transparent) 33px 34px, transparent 35px 70px);
+  content: "";
+}
+.desktop-app[data-theme="obsidian"] .dropzone::before {
+  position: absolute; z-index: 0; inset: auto 0 -50% 0; height: 150%; pointer-events: none;
+  background: repeating-radial-gradient(ellipse at 50% 100%, transparent 0 31px, color-mix(in srgb, var(--accent) 14%, transparent) 32px 33px, transparent 34px 67px);
+  content: "";
+}
+.desktop-app .settings-card { border-radius: 13px; }
+.desktop-app .file-list { gap: 7px; }
+.desktop-app .footer { display: none; }
+.desktop-app .desktop-inspector {
+  position: sticky; top: 76px; align-self: start; display: flex; min-width: 0;
+  height: calc(100vh - 76px - 34px); flex-direction: column; overflow: hidden;
+  border-left: 1px solid var(--border-soft); background: linear-gradient(180deg, var(--bg-elevated), color-mix(in srgb, var(--bg-elevated) 76%, var(--bg)));
+}
+.desktop-app .desktop-inspector-header { display: flex; min-height: 58px; align-items: center; justify-content: space-between; gap: 12px; padding: 0 16px; border-bottom: 1px solid var(--border-soft); }
+.desktop-app .desktop-inspector-header h2 { margin: 0; font-size: 14px; font-weight: 700; }
+.desktop-app .desktop-inspector-header p { margin: 4px 0 0; color: var(--muted); font-size: 9px; }
+.desktop-app .desktop-inspector-close { display: none; width: 32px; min-height: 32px; padding: 0; }
+.desktop-app .desktop-inspector-body { display: flex; min-height: 0; flex: 1; flex-direction: column; gap: 12px; overflow: auto; padding: 14px; scrollbar-color: var(--border) transparent; scrollbar-width: thin; }
+.desktop-app .desktop-inspector-section { min-width: 0; }
+.desktop-app .desktop-inspector-section[hidden] { display: none !important; }
+.desktop-app .desktop-inspector-section > .settings-card { margin: 0; padding: 15px; box-shadow: none; }
+.desktop-app .desktop-inspector-section .field-grid { grid-template-columns: 1fr; gap: 11px; }
+.desktop-app .desktop-inspector-section .action-row { flex-direction: column; align-items: stretch; }
+.desktop-app .desktop-inspector-section .primary-button,
+.desktop-app .desktop-inspector-section .secondary-button { width: 100%; }
+.desktop-app .desktop-inspector-empty { margin: 0; padding: 14px; border: 1px dashed var(--border); border-radius: 12px; color: var(--muted); font-size: 11px; line-height: 1.6; }
+.desktop-app .desktop-capability-card { padding: 14px; border: 1px solid var(--border-soft); border-radius: 13px; background: var(--surface); }
+.desktop-app .desktop-capability-card h3 { margin: 0 0 7px; font-size: 11px; }
+.desktop-app .desktop-capability-card p { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.6; }
+.desktop-app .desktop-capability-card p + p { margin-top: 8px; }
+.desktop-app .desktop-status-bar { display: flex; min-height: 34px; align-items: center; justify-content: space-between; gap: 14px; padding: 0 16px; border-top: 1px solid var(--border-soft); background: var(--bg-elevated); color: var(--muted); font-size: 9px; }
+.desktop-app .desktop-status-left, .desktop-app .desktop-status-right { display: flex; min-width: 0; align-items: center; gap: 14px; }
+.desktop-app .desktop-status-item { overflow: hidden; max-width: 46vw; text-overflow: ellipsis; white-space: nowrap; }
+.desktop-app .directory-inspector { display: flex; min-width: 0; flex-direction: column; gap: 9px; margin: 18px 0 14px; padding: 15px 0 12px; border: 0; border-top: 1px solid var(--border-soft); border-bottom: 1px solid var(--border-soft); border-radius: 0; background: transparent; box-shadow: none; }
+.desktop-app .directory-inspector[hidden] { display: none !important; }
+.desktop-app .directory-inspector .panel-heading { margin: 0; }
+.desktop-app .directory-inspector .panel-heading .eyebrow { margin-bottom: 5px; }
+.desktop-app .directory-inspector .panel-heading h3 { margin: 0 0 5px; font-size: 13px; font-weight: 650; }
+.desktop-app .directory-inspector .panel-heading p:not(.eyebrow) { margin: 0; color: var(--muted); font-size: 9px; line-height: 1.45; }
+.desktop-app .directory-inspector .action-row { display: grid; grid-template-columns: 1fr; gap: 6px; margin: 0; }
+.desktop-app .directory-inspector .secondary-button, .desktop-app .directory-inspector .text-button { width: 100%; min-height: 33px; padding: 7px 9px; font-size: 10px; }
+.desktop-app .directory-inspector #directoryStatus { margin: 0; font-size: 9px; line-height: 1.5; }
+.desktop-app .directory-entry-list { display: grid; max-height: min(34vh, 360px); gap: 2px; overflow: auto; padding: 3px 1px; scrollbar-width: thin; }
+.desktop-app .directory-entry-row { min-width: 0; gap: 6px; padding-top: 6px; padding-bottom: 6px; border: 0; border-radius: 7px; background: transparent; }
+.desktop-app .directory-entry-row:hover { background: color-mix(in srgb, var(--surface) 72%, transparent); }
+.desktop-app .directory-entry-row .file-row-icon { width: 15px; flex: 0 0 15px; font-size: 12px; }
+.desktop-app .directory-entry-row .file-row-body { min-width: 0; gap: 2px; }
+.desktop-app .directory-entry-row .file-row-name { overflow: hidden; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.desktop-app .directory-entry-row .file-row-meta { font-size: 8px; }
+.desktop-app .directory-entry-row .selection-sequence { display: none; }
+.desktop-app .directory-inspector #directoryLoadMore { min-height: 30px; }
+.desktop-app .topbar-folder-button[hidden], .desktop-app .desktop-inspector-toggle[hidden] { display: none !important; }
+.desktop-app .desktop-inspector-toggle { display: inline-flex; align-items: center; justify-content: center; }
+.desktop-app .tool-help-dialog { color-scheme: inherit; }
+
+@media (max-width: 1199px) {
+  .desktop-app .workspace { grid-template-columns: 224px minmax(0, 1fr); }
+  .desktop-app .sidebar { padding-right: 11px; padding-left: 11px; }
+  .desktop-app #appMain { padding-right: 20px; padding-left: 20px; }
+  .desktop-app .desktop-inspector {
+    position: fixed; z-index: 30; top: 76px; right: 0; bottom: 34px; width: min(370px, calc(100vw - 240px));
+    height: auto; box-shadow: -20px 0 60px rgba(0,0,0,.22); transform: translateX(102%); transition: transform .18s ease;
+  }
+  .desktop-app.inspector-open .desktop-inspector { transform: translateX(0); }
+  .desktop-app .desktop-inspector-close { display: inline-grid; place-items: center; }
+  .desktop-app .desktop-inspector-toggle { display: inline-flex; }
+  .desktop-app.inspector-collapsed .workspace { grid-template-columns: 224px minmax(0, 1fr); }
+}
+@media (min-width: 1200px) {
+  .desktop-app .desktop-inspector-toggle { display: inline-flex; }
+  .desktop-app.inspector-collapsed .workspace { grid-template-columns: 252px minmax(0, 1fr); }
+  .desktop-app.inspector-collapsed .desktop-inspector { display: none; }
+}
+@media (max-width: 900px) {
+  .desktop-app .topbar { gap: 10px; padding-right: 12px; padding-left: 12px; }
+  .desktop-app .brand { min-width: 170px; }
+  .desktop-app .brand-copy small { display: none; }
+  .desktop-app .privacy-chip { display: none; }
+  .desktop-app .theme-control select { min-width: 140px; }
+}
+@media (max-width: 700px) {
+  .desktop-app body { min-width: 320px; }
+  .desktop-app .topbar { min-height: 66px; padding: 0 12px; }
+  .desktop-app .brand { min-width: 0; gap: 8px; }
+  .desktop-app .brand-mark { width: 36px; height: 36px; flex-basis: 36px; }
+  .desktop-app .brand-copy small { display: none; }
+  .desktop-app .topbar-actions { gap: 5px; }
+  .desktop-app .privacy-chip { display: none; }
+  .desktop-app .theme-control select { min-width: 128px; max-width: 136px; }
+  .desktop-app .topbar-folder-button { width: 38px; min-width: 38px; padding: 8px; }
+  .desktop-app .topbar-folder-button span { display: none; }
+  .desktop-app .workspace { grid-template-columns: minmax(0, 1fr); align-content: start; }
+  .desktop-app .sidebar { position: static; height: auto; overflow: visible; padding: 8px 10px; border-right: 0; border-bottom: 1px solid var(--border); }
+  .desktop-app .sidebar-heading, .desktop-app .sidebar-footer { display: none; }
+  .desktop-app .tabs { flex-direction: row; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+  .desktop-app .tabs::-webkit-scrollbar { display: none; }
+  .desktop-app .tool-nav-item { width: auto; min-width: 0; flex: 0 0 auto; grid-template-columns: auto 25px; }
+  .desktop-app .tab { width: auto; min-width: 96px; min-height: 39px; justify-content: center; gap: 6px; padding: 7px 8px; font-size: 10px; }
+  .desktop-app .tab.active::before { top: auto; right: 10px; bottom: -1px; left: 10px; width: auto; height: 2px; }
+  .desktop-app .tool-help { width: 24px; height: 24px; flex-basis: 24px; }
+  .desktop-app #appMain { padding: 12px 12px 20px; }
+  .desktop-app .desktop-workspace-header { align-items: start; }
+  .desktop-app .desktop-scope-chip { display: none; }
+  .desktop-app .desktop-inspector { top: 66px; bottom: 34px; width: min(390px, calc(100vw - 16px)); }
+  .desktop-app .desktop-inspector-close { display: inline-grid; }
+  .desktop-app .desktop-status-bar { gap: 7px; padding: 0 9px; font-size: 8px; }
+  .desktop-app .desktop-status-left, .desktop-app .desktop-status-right { gap: 7px; }
+  .desktop-app .desktop-status-item { max-width: 44vw; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .desktop-app *, .desktop-app *::before, .desktop-app *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+@media (forced-colors: active) {
+  .desktop-app .tab.active, .desktop-app .tool-help, .desktop-app .desktop-inspector { forced-color-adjust: auto; }
+}
+
+
+/* Desktop-only per-tool help. Web keeps its original unwrapped tab strip. */
+.desktop-app .tool-help {
+  display: inline-grid; width: 27px; height: 27px; flex: 0 0 27px; place-items: center;
+  border: 1px solid var(--border); border-radius: 50%;
+  background: color-mix(in srgb, var(--surface) 82%, transparent); color: var(--text-soft);
+  font-size: 13px; font-weight: 750; line-height: 1;
+  transition: color .15s ease, border-color .15s ease, background .15s ease;
+}
+.desktop-app .tool-help:hover, .desktop-app .tool-help:focus-visible { border-color: var(--accent); background: var(--surface-2); color: var(--accent-strong); }
+.desktop-app .tool-help:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.desktop-app .tool-help-dialog {
+  width: min(520px, calc(100vw - 32px)); max-width: 520px; max-height: min(80vh, 720px); overflow: auto;
+  padding: 0; border: 1px solid var(--border); border-radius: 18px; background: var(--bg-elevated);
+  color: var(--text); box-shadow: var(--shadow);
+}
+.desktop-app .tool-help-dialog::backdrop { background: rgba(3, 8, 14, .62); backdrop-filter: blur(4px); }
+.desktop-app .tool-help-dialog-inner { display: grid; gap: 14px; padding: 22px; }
+.desktop-app .tool-help-dialog-header { display: flex; align-items: start; justify-content: space-between; gap: 16px; }
+.desktop-app .tool-help-dialog h2 { margin: 0; font-size: 21px; letter-spacing: -.025em; }
+.desktop-app .tool-help-dialog p { margin: 0; color: var(--text-soft); font-size: 13px; line-height: 1.65; }
+.desktop-app .tool-help-dialog h3 { margin: 0; color: var(--text); font-size: 12px; }
+.desktop-app .tool-help-dialog ul { display: grid; gap: 7px; margin: 0; padding-left: 19px; color: var(--text-soft); font-size: 12px; line-height: 1.55; }
+.desktop-app .tool-help-dialog .tool-help-note { padding: 11px 12px; border: 1px solid var(--border-soft); border-radius: 11px; background: var(--surface); }
+.desktop-app .tool-help-dialog .tool-help-close { width: 34px; min-height: 34px; padding: 0; border-radius: 9px; }
+.desktop-app .tool-help-dialog:not([open]) { display: none; }

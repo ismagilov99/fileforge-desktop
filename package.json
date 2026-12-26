@@ -1,0 +1,62 @@
+{
+  "name": "fileforge",
+  "private": true,
+  "version": "5.5.2",
+  "description": "Local-first FileForge browser application with a Windows Tauri v2 input/security backend candidate.",
+  "type": "module",
+  "engines": {
+    "node": ">=24.22.3",
+    "npm": ">=11.19.1"
+  },
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome lint . --error-on-warnings",
+    "format": "biome format --write .",
+    "format:check": "biome format . --check",
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm test",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "test:e2e:headed": "playwright test --headed",
+    "build": "npm run typecheck && vite build && node scripts/check-production-csp.mjs",
+    "verify": "npm run test:processing-core && npm run test:zip-processing && npm run test:operation-journal && npm run check:theme-contrast && npm run test:theme-contrast && npm run test:visual-assets && npm run manifest:check && npm run check && npm run build && npm run test:e2e && npm run test:sbom-path && npm run audit",
+    "audit": "npm audit --audit-level=low",
+    "sbom": "node scripts/generate-sbom.mjs",
+    "manifest:write": "node scripts/generate-manifest.mjs",
+    "manifest:check": "node scripts/generate-manifest.mjs --check",
+    "preview": "vite preview --host 127.0.0.1",
+    "desktop:vite-dev": "vite --config vite.desktop.config.ts --host 127.0.0.1",
+    "desktop:vite-build": "vite build --config vite.desktop.config.ts",
+    "desktop:dev": "tauri dev",
+    "desktop:build": "tauri build",
+    "desktop:verify-static": "python scripts/verify_project_records.py && python scripts/verify_integrated.py && python scripts/verify_features.py && python scripts/verify_sqlite_schema.py && python scripts/verify_core_smoke.py && python scripts/test_operation_journal.py -v && python scripts/verify_visual_assets.py && python scripts/verify_desktop_ui.py",
+    "verify:desktop-static": "python scripts/verify_project_records.py && python scripts/verify_integrated.py && python scripts/verify_features.py && python scripts/verify_sqlite_schema.py && python scripts/verify_core_smoke.py && python scripts/test_operation_journal.py -v && python scripts/verify_visual_assets.py && python scripts/verify_desktop_ui.py",
+    "verify:core-smoke": "python scripts/verify_core_smoke.py",
+    "source:bundle": "python scripts/generate_full_source.py",
+    "test:sbom-path": "node scripts/test-sbom-path.mjs",
+    "test:processing-core": "node scripts/run-processing-core.mjs",
+    "test:zip-processing": "node scripts/test-zip-processing.mjs",
+    "check:theme-contrast": "node scripts/check-theme-contrast.mjs",
+    "test:theme-contrast": "node scripts/test-theme-contrast.mjs",
+    "test:operation-journal": "python scripts/test_operation_journal.py -v",
+    "test:visual-assets": "python scripts/verify_visual_assets.py",
+    "package:handoff": "python scripts/package_handoff.py"
+  },
+  "dependencies": {
+    "dompurify": "3.5.0",
+    "jszip": "3.10.2",
+    "@tauri-apps/api": "2.13.0"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.0",
+    "@biomejs/biome": "2.6.8",
+    "@playwright/test": "1.65.1",
+    "@types/node": "24.10.0",
+    "typescript": "7.0.2",
+    "vite": "8.3.8",
+    "vitest": "5.1.1",
+    "@tauri-apps/cli": "2.13.1"
+  },
+  "packageManager": "npm@11.19.1"
+}

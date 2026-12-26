@@ -1,0 +1,33 @@
+# Rust
+target/
+
+# Node
+node_modules/
+
+# Установщики (бинарники остаются на диске, но не в git)
+dist/release/
+desktop/dist/release/
+
+# Старая web-сборка (Vite)
+dist-desktop/
+
+# Генерируется из prototype/fileforge.html
+desktop/ui/index.html
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Android (появится на этапе 6)
+desktop/gen/
+*.apk
+*.aab
+*.keystore
+*.jks
+
+# ОС и редакторы
+Thumbs.db
+Desktop.ini
+.DS_Store
+.vscode/
+.idea/

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-revoke-input-directory"
+description = "Enables the revoke_input_directory command without any pre-configured scope."
+commands.allow = ["revoke_input_directory"]
+
+[[permission]]
+identifier = "deny-revoke-input-directory"
+description = "Denies the revoke_input_directory command without any pre-configured scope."
+commands.deny = ["revoke_input_directory"]

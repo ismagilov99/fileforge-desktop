@@ -1,0 +1,49 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "FileForge",
+  "version": "5.5.2",
+  "identifier": "com.fileforge.desktop",
+  "build": {
+    "beforeDevCommand": "npm run desktop:vite-dev",
+    "devUrl": "http://127.0.0.1:5173",
+    "beforeBuildCommand": "npm run desktop:vite-build",
+    "frontendDist": "../dist-desktop"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "FileForge",
+        "width": 1500,
+        "height": 920,
+        "minWidth": 980,
+        "minHeight": 680,
+        "resizable": true,
+        "center": true
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; base-uri 'none'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob:; worker-src 'self' blob:; connect-src 'self' ipc: http://ipc.localhost; font-src 'self'; form-action 'none'; frame-src 'none'; manifest-src 'self'; media-src 'self' blob:",
+      "devCsp": "default-src 'self'; base-uri 'none'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob:; worker-src 'self' blob:; connect-src 'self' ipc: http://ipc.localhost ws://127.0.0.1:5173; font-src 'self'; form-action 'none'; frame-src 'none'; manifest-src 'self'; media-src 'self' blob:",
+      "capabilities": [
+        "main-capability"
+      ]
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "nsis",
+      "msi"
+    ],
+    "category": "Utility",
+    "shortDescription": "Локальная обработка, архивация и передача файлов",
+    "longDescription": "FileForge — локальный файловый инструмент с нативной потоковой обработкой.",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.ico"
+    ]
+  }
+}
