@@ -1,60 +1,60 @@
 {
-    "$schema":  "https://schema.tauri.app/config/2",
-    "productName":  "FileForge",
-    "version":  "0.6.0",
-    "identifier":  "com.fileforge.desktop",
-    "build":  {
-                  "frontendDist":  "../ui"
-              },
-    "app":  {
-                "withGlobalTauri":  true,
-                "windows":  [
-                                {
-                                    "label":  "main",
-                                    "title":  "FileForge",
-                                    "width":  1280,
-                                    "height":  840,
-                                    "minWidth":  900,
-                                    "minHeight":  600,
-                                    "resizable":  true
-                                }
-                            ],
-                "security":  {
-                                 "csp":  "default-src \u0027self\u0027; script-src \u0027self\u0027 \u0027sha256-eILcVbH1P4yXl8575txruXFrIZw+6S3Fp/40Zy7cDNU=\u0027; style-src \u0027self\u0027 \u0027unsafe-inline\u0027; img-src \u0027self\u0027 data: blob:; font-src \u0027self\u0027 data:; connect-src \u0027self\u0027 ipc: http://ipc.localhost; object-src \u0027none\u0027; base-uri \u0027self\u0027; frame-ancestors \u0027none\u0027; form-action \u0027none\u0027"
-                             }
-            },
-    "bundle":  {
-                   "active":  true,
-                   "targets":  [
-                                   "nsis",
-                                   "msi"
-                               ],
-                   "icon":  [
-                                "icons/32x32.png",
-                                "icons/128x128.png",
-                                "icons/128x128@2x.png",
-                                "icons/icon.ico"
-                            ],
-                   "publisher":  "FileForge",
-                   "copyright":  "Copyright (c) 2026 FileForge",
-                   "category":  "Productivity",
-                   "shortDescription":  "FileForge - локальная мастерская файлов",
-                   "longDescription":  "FileForge: архивы, изображения, текст, хеш-суммы. Все вычисления выполняются на устройстве.",
-                   "windows":  {
-                                   "webviewInstallMode":  {
-                                                              "type":  "downloadBootstrapper"
-                                                          },
-                                   "nsis":  {
-                                                "installMode":  "currentUser",
-                                                "languages":  [
-                                                                  "Russian",
-                                                                  "English"
-                                                              ],
-                                                "displayLanguageSelector":  true
-                                            },
-                                   "wix":  {
-                                               "language":  "ru-RU"
-                                           }
-                               }
-               }
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "FileForge",
+  "version": "0.6.0",
+  "identifier": "com.fileforge.desktop",
+  "build": {
+    "frontendDist": "../ui"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "label": "main",
+        "title": "FileForge",
+        "width": 1280,
+        "height": 840,
+        "minWidth": 900,
+        "minHeight": 600,
+        "resizable": true
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self' 'sha256-eILcVbH1P4yXl8575txruXFrIZw+6S3Fp/40Zy7cDNU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' ipc: http://ipc.localhost; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'none'"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "nsis",
+      "msi"
+    ],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.ico"
+    ],
+    "publisher": "FileForge",
+    "copyright": "Copyright (c) 2026 FileForge",
+    "category": "Productivity",
+    "shortDescription": "FileForge - локальная мастерская файлов",
+    "longDescription": "FileForge: архивы, изображения, текст, хеш-суммы. Все вычисления выполняются на устройстве.",
+    "windows": {
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper"
+      },
+      "nsis": {
+        "installMode": "currentUser",
+        "languages": [
+          "Russian",
+          "English"
+        ],
+        "displayLanguageSelector": true
+      },
+      "wix": {
+        "language": "ru-RU"
+      }
+    }
+  }
 }

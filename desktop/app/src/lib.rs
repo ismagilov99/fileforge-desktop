@@ -1,30 +1,46 @@
+#![cfg_attr(target_os = "android", allow(dead_code))]
+
 //! Tauri-слой FileForge. Разрушительные операции по произвольному пути не
 //! зарегистрированы: destructive shred отсутствует намеренно.
+#[cfg(not(target_os = "android"))]
 use base64::Engine;
-use ff_core::{broker, hash, journal, policy, sanitize};
+#[cfg(not(target_os = "android"))]
+use ff_core::sanitize;
+use ff_core::{broker, hash, journal, policy};
+#[cfg(not(target_os = "android"))]
 use std::collections::HashMap;
 use std::io::Write;
 use std::path::{Path, PathBuf};
+#[cfg(not(target_os = "android"))]
 use std::sync::{Arc, Mutex, OnceLock};
+#[cfg(not(target_os = "android"))]
 use std::time::{Duration, Instant};
+
 use tauri::Manager;
+#[cfg(not(target_os = "android"))]
 use tauri_plugin_dialog::DialogExt;
 
+#[cfg(not(target_os = "android"))]
 mod fs_commands;
 #[cfg(target_os = "android")]
 mod mobile_saf;
 #[cfg(windows)]
 mod win;
 
+#[cfg(not(target_os = "android"))]
 const CHUNK_MAX: usize = 1024 * 1024;
+#[cfg(not(target_os = "android"))]
 const CHUNK_B64_MAX: usize = 1_398_104;
+#[cfg(not(target_os = "android"))]
 const MAX_SAVE_SESSIONS: usize = 4;
+#[cfg(not(target_os = "android"))]
 const SAVE_SESSION_TTL: Duration = Duration::from_secs(300);
 
 fn ff_read_session_id() -> String {
     format!("read-{}", broker::new_id())
 }
 
+#[cfg(not(target_os = "android"))]
 fn monotonic_ms() -> u64 {
     static START: OnceLock<Instant> = OnceLock::new();
     START
@@ -43,6 +59,7 @@ impl Drop for SelfTestDir {
     }
 }
 
+#[cfg(not(target_os = "android"))]
 struct SaveState {
     target: PathBuf,
     stage: PathBuf,
@@ -53,6 +70,7 @@ struct SaveState {
     last_access_ms: u64,
 }
 
+#[cfg(not(target_os = "android"))]
 #[derive(Clone, Default)]
 struct SaveSessions(Arc<Mutex<HashMap<String, Arc<Mutex<SaveState>>>>>);
 
@@ -76,6 +94,7 @@ fn journal_for(app: &tauri::AppHandle) -> Result<journal::Journal, String> {
 
 /// Закрыть сессию и убрать её staging. Если staging удалить не удалось,
 /// Begin остаётся незакрытым: это кандидат для recovery, а не «отменено».
+#[cfg(not(target_os = "android"))]
 fn abandon(journal: &journal::Journal, id: &str, state: &mut SaveState) -> Result<(), String> {
     drop(state.file.take());
     let expected = format!("{}.part", id);
@@ -104,6 +123,7 @@ fn abandon(journal: &journal::Journal, id: &str, state: &mut SaveState) -> Resul
     Ok(())
 }
 
+#[cfg(not(target_os = "android"))]
 fn reap_expired(journal: &journal::Journal, map: &mut HashMap<String, Arc<Mutex<SaveState>>>) {
     let now = monotonic_ms();
     let ttl = SAVE_SESSION_TTL.as_millis().min(u64::MAX as u128) as u64;
@@ -137,6 +157,7 @@ fn reap_expired(journal: &journal::Journal, map: &mut HashMap<String, Arc<Mutex<
     }
 }
 
+#[cfg(not(target_os = "android"))]
 #[tauri::command]
 async fn save_begin(
     app: tauri::AppHandle,
@@ -227,6 +248,7 @@ async fn save_begin(
     Ok(serde_json::json!({ "id": id, "target": target.display().to_string() }))
 }
 
+#[cfg(not(target_os = "android"))]
 #[tauri::command]
 fn save_chunk(
     app: tauri::AppHandle,
@@ -285,6 +307,7 @@ fn save_chunk(
     Ok(state.written)
 }
 
+#[cfg(not(target_os = "android"))]
 #[tauri::command]
 fn save_finish(
     app: tauri::AppHandle,
@@ -366,6 +389,7 @@ fn save_finish(
     }))
 }
 
+#[cfg(not(target_os = "android"))]
 #[tauri::command]
 fn save_abort(
     app: tauri::AppHandle,
@@ -489,6 +513,7 @@ fn recovery_reconcile(app: tauri::AppHandle, confirm: bool) -> Result<serde_json
     Ok(serde_json::json!({ "confirmed": confirm, "items": items }))
 }
 
+#[cfg(not(target_os = "android"))]
 #[tauri::command]
 async fn native_hash(
     g: tauri::State<'_, fs_commands::Grants>,
@@ -624,16 +649,15 @@ fn native_selftest(app: tauri::AppHandle) -> Result<String, String> {
     Ok(report.join("\n"))
 }
 
+#[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    let builder = tauri::Builder::default()
+    let builder = tauri::Builder::default().plugin(tauri_plugin_dialog::init());
+
+    #[cfg(not(target_os = "android"))]
+    let builder = builder
         .manage(fs_commands::Grants::default())
         .manage(fs_commands::ReadSessions::default())
         .manage(SaveSessions::default())
-        .plugin(tauri_plugin_dialog::init());
-    // Shadowing вместо mut: на desktop не нужен mut, на Android нужен новый binding.
-    #[cfg(target_os = "android")]
-    let builder = builder.plugin(mobile_saf::init());
-    builder
         .invoke_handler(tauri::generate_handler![
             save_begin,
             save_chunk,
@@ -650,7 +674,29 @@ pub fn run() {
             fs_commands::native_begin_read,
             fs_commands::native_read_next,
             fs_commands::native_end_read,
-        ])
+        ]);
+
+    // Android: SAF вместо std::fs-пикеров. Save-путь появится в 6c.
+    #[cfg(target_os = "android")]
+    let builder = builder
+        .plugin(mobile_saf::init())
+        .invoke_handler(tauri::generate_handler![
+            mobile_saf::saf_ping,
+            mobile_saf::saf_pick_files,
+            mobile_saf::saf_pick_tree,
+            mobile_saf::saf_begin_read,
+            mobile_saf::saf_read_next,
+            mobile_saf::saf_end_read,
+            mobile_saf::saf_create_document,
+            mobile_saf::saf_write_chunk,
+            mobile_saf::saf_finish_write,
+            mobile_saf::saf_abort_write,
+            journal_list,
+            recovery_plan,
+            validate_timer,
+        ]);
+
+    builder
         .run(tauri::generate_context!())
         .expect("ошибка запуска FileForge");
 }
