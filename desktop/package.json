@@ -1,7 +1,7 @@
 {
   "name": "fileforge-desktop",
   "private": true,
-  "version": "0.6.0",
+  "version": "0.7.0",
   "scripts": {
     "tauri": "tauri",
     "desktop:dev": "tauri dev --config app/tauri.conf.json",

@@ -31,3 +31,16 @@ Desktop.ini
 .DS_Store
 .vscode/
 .idea/
+desktop/app/gen/
+desktop/dist/
+desktop/release-artifacts/
+*.pyc
+desktop/scripts/__pycache__/
+
+target/
+node_modules/
+desktop/app/gen/
+desktop/dist/
+desktop/release-artifacts/
+__pycache__/
+*.pyc
