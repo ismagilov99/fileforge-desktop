@@ -1,467 +1,359 @@
-# FileForge Desktop
+FileForge Desktop
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Release](https://img.shields.io/badge/release-v0.7.0-blue.svg)](https://github.com/ismagilov99/fileforge-desktop/releases/latest)
-[![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Android-lightgrey.svg)](#скачать)
-[![Tests](https://img.shields.io/badge/tests-31%20passed-brightgreen.svg)](#качество-и-тесты)
-[![Self-check](https://img.shields.io/badge/self--check-19%20passed-brightgreen.svg)](#качество-и-тесты)
-[![Limits](https://img.shields.io/badge/artificial%20limits-none-brightgreen.svg)](#ресурсы-и-производительность)
-[![Core](https://img.shields.io/badge/core-Rust-orange.svg)](desktop/crates/ff-core)
+A local-first file processing environment built with Rust and Tauri 2.
 
-Приватный набор инструментов для локальной работы с файлами: изображения, документы, архивы, защищённые конверты и склейка текста. Вся обработка выполняется на устройстве пользователя. Файлы не отправляются на сервер: у приложения нет бэкенда, телеметрии и сетевых вызовов.
+FileForge Desktop is a native desktop implementation of the FileForge product ecosystem, designed around local data processing, controlled filesystem access, and a clearly separated application architecture.
 
-Ядро переписано на **Rust**, оболочка — **Tauri 2**: одна кодовая база, один интерфейс и одна логика на Windows и Android. Обработка потоковая, поэтому desktop не накладывает искусственных лимитов на размер, количество и объём данных.
+The project combines a TypeScript-based user interface with a Rust application layer and the Tauri 2 runtime. Its architecture is designed to establish an explicit boundary between the presentation layer and privileged operating-system operations.
 
-> **Статус релиза: подтверждённый.** Release gates выполнены локально перед публикацией: 31 unit-тест ядра и оболочки, clippy в режиме `-D warnings`, контракт мостов WebView, preflight-аудит, машинная верификация CSP. Windows-установщик проверен реальной установкой; Android-сборка — запуском на физическом устройстве. Конвейер CI настроен на автосборку Windows-артефактов по тегу.
+Core principles: Local-first · Native execution · Explicit trust boundaries · Data integrity · Fail-closed security
 
-Живая веб-версия: https://ismagilov99.github.io/fileforge/ · Скачать desktop: [Releases](https://github.com/ismagilov99/fileforge-desktop/releases/latest)
+"Web Application" (https://ismagilov99.github.io/fileforge/) · "Web Source Code" (https://github.com/ismagilov99/fileforge) · "Desktop Releases" (https://github.com/ismagilov99/fileforge-desktop/releases) · "Repository" (https://github.com/ismagilov99/fileforge-desktop)
 
-## Оглавление
+---
 
-[Скачать](#скачать) · [Преимущества](#ключевые-преимущества) · [Возможности](#возможности) · [Список файлов](#управление-списком-файлов) · [Прогресс](#контроль-выполнения-операций) · [Хеш-суммы](#хеш-суммы) · [Настройки](#настройки-и-обслуживание) · [Руководство](#встроенное-руководство-и-словарь) · [Клавиши](#горячие-клавиши) · [Ресурсы](#ресурсы-и-производительность) · [Архитектура](#архитектура) · [Приватность](#приватность-и-жизненный-цикл-данных) · [Целостность](#целостность-данных) · [Тесты](#качество-и-тесты) · [Стек](#стек-и-версии) · [Сборка](#сборка-из-исходников) · [CI/CD](#cicd) · [Структура](#структура-репозитория) · [Скрипты](#скрипты) · [Совместимость](#совместимость-форматов) · [История](#история-версий) · [Лицензия](#лицензия)
+Project Overview
 
-## Скачать
+FileForge provides a unified environment for common file-processing workflows, including image conversion, document generation, archive operations, protected containers, and text composition.
 
-| Платформа | Файл | Размер | Назначение |
-|---|---|---|---|
-| Windows 10/11 x64 | [FileForge_0.7.0_x64-setup.exe](https://github.com/ismagilov99/fileforge-desktop/releases/latest) | 2.1 MiB | установщик NSIS, ярлык на рабочий стол |
-| Windows x64 | [FileForge_0.7.0_x64_ru-RU.msi](https://github.com/ismagilov99/fileforge-desktop/releases/latest) | 3.1 MiB | MSI для группового развёртывания |
-| Android 7.0+ (API 24) | [FileForge-0.7.0-universal-release.apk](https://github.com/ismagilov99/fileforge-desktop/releases/latest) | 39 MiB | универсальный APK |
+The Desktop implementation extends this product model beyond the browser environment by introducing a native application runtime and a dedicated system integration layer.
 
-APK содержит нативные библиотеки под все четыре ABI: `arm64-v8a`, `armeabi-v7a`, `x86`, `x86_64` — один файл подходит любому устройству. Подписан собственным release-ключом RSA-4096 (SHA384withRSA); обновления ставятся поверх без удаления.
+Unlike a conventional browser application, a desktop application must account for operating-system permissions, filesystem identity, concurrent operations, application lifecycle, and reliable output publication.
 
-## Ключевые преимущества
+FileForge Desktop is designed with these concerns as architectural responsibilities rather than incidental implementation details.
 
-- **Приватность по архитектуре.** Отсутствие серверной части — не настройка, а конструкция. Production CSP ограничивает сеть same-origin; на Android доступ к файлам выдаётся только через системный пикер SAF и только на выбранные вами объекты.
-- **Без искусственных лимитов.** Размер файла не ограничен объёмом памяти, количество файлов не ограничено счётчиком, длина текста не ограничена. Данные читаются и пишутся чанками; граница — ресурсы устройства, а не искусственный потолок.
-- **Fail-closed.** Результат не выдаётся под неверным расширением и не подменяется запасным путём: контракт мостов явно проверяет отсутствие тихого fallback. Повреждённый хвост журнала карантинится, а не игнорируется.
-- **Целостность по умолчанию.** Запись идёт в staging-каталог и публикуется только после успешного завершения; SHA-256 считается инкрементально и показывается после каждого сохранения; конкурентная публикация не перезаписывает чужой файл.
-- **Одна кодовая база двух платформ.** Rust-ядро и единый контракт мостов дают идентичное поведение на Windows и Android; платформенные различия изолированы в оболочке и SAF-плагине.
-- **Качество как гейт, два уровня.** 31 тест Rust workspace плюс 19 проверок встроенной самодиагностики на официальных векторах NIST, FIPS и RFC; clippy без замечаний; контракт мостов и preflight до публикации.
-- **Ключ подписи под контролем владельца.** Release-ключ Android не хранится в репозитории и не передаётся в CI; подпись выполняется локально.
-- **Прозрачность инженерии.** MIT-лицензия, встроенное руководство и технический словарь, открытая архитектура, явные гейты и разбивка тестов.
+The project follows a local-first model: user data is intended to remain on the user's device, and file operations are designed around local execution.
 
-## Возможности
+Product Ecosystem
 
-Интерфейс разделён на пять рабочих вкладок. Список файлов общий: файлы добавляются один раз кнопкой, целой папкой или перетаскиванием, а каждая вкладка показывает подходящие ей типы и свой счётчик количества и объёма.
+FileForge consists of two related implementations:
 
-### Картинки
+Implementation| Technology| Purpose
+FileForge Web| TypeScript, Vite| Browser-based file utilities
+FileForge Desktop| Rust, Tauri 2, TypeScript| Native desktop application and system integration
 
-Смена формата, уменьшение веса и при желании размера. Исходные файлы никогда не изменяются.
+Both implementations share the same product direction while operating in different runtime environments.
 
-- вход: PNG, JPEG, WebP, GIF, BMP; выход: **WebP**, **PNG**, **JPEG**, **BMP**
-- качество: регулируемый ползунок, по умолчанию 85 %
-- уменьшение размера: переключатель и максимальная сторона в пикселях, по умолчанию 2400 px
-- уменьшаются только изображения крупнее порога; маленькие не растягиваются
-- прозрачность сохраняется в PNG и WebP; для JPEG и BMP выбирается цвет фона (по умолчанию белый)
-- имена: сохранить исходные или сгенерировать автоматически
-- режим «только отмеченные» — обработка выбранных галочками файлов
-- выдача: каждый результат отдельным файлом или всё одним ZIP
-- при упаковке в ZIP уже обработанные изображения повторно не сжимаются
-- пакетная обработка списка, отмена операции
+The Desktop implementation introduces native capabilities and platform-specific integration without treating the browser runtime as a substitute for operating-system-level functionality.
 
-### Текст
+Core Capabilities
 
-Создание файла из набранного или вставленного текста. В файл попадает только ваш текст и минимальная структура формата — без дат, названий приложения и водяных знаков.
+The product is organized around five functional areas.
 
-| Категория | Форматы |
-|---|---|
-| Текст и разметка | TXT, MD, HTML, XML |
-| Структурированные данные | JSON, YAML, INI, LOG |
-| Таблицы | CSV, TSV, XLSX |
-| Документы | PDF, DOCX, RTF |
-| Графика | SVG |
+Module| Description
+Image Processing| Image format conversion, output configuration, and image processing workflows.
+Text & Documents| Generation of files from text and structured content across multiple document formats.
+Archive Management| Archive creation, extraction, integrity verification, and archive-related workflows.
+Protected Containers| Password-protected data containers using authenticated encryption.
+Text Composition| Combining multiple text sources into a single output with configurable ordering and separators.
 
-Параметры:
+The functional model is shared with the FileForge ecosystem. Native execution and platform-dependent operations are implemented through the Desktop architecture.
 
-- переносы строк: LF или CRLF (Windows)
-- метка BOM для совместимости со старыми программами
-- обрезка пробелов по краям строк и удаление пустых строк
-- CSV: разделитель — запятая, точка с запятой или табуляция; российские версии Excel часто ждут точку с запятой
-- CSV: защита от формул — значения, начинающиеся с `=`, `+`, `-`, `@`, получают ведущий апостроф. Опция изменяет содержимое ячеек, включайте осознанно
-- PDF: формат страницы A4 или Letter, размер шрифта в пикселях (по умолчанию 24 px)
-- живые счётчики байтов, символов и строк обновляются при вводе
-- длина текста не ограничена
+Architecture
 
-### Архив
+FileForge Desktop uses a layered architecture that separates presentation, application orchestration, native execution, and operating-system integration.
 
-Создание архивов и работа с готовыми: распаковка, проверка, объединение.
+┌─────────────────────────────────────────────┐
+│               Presentation Layer            │
+│                                             │
+│              TypeScript · Vite              │
+│                                             │
+│     UI · Navigation · User Interaction      │
+└──────────────────────┬──────────────────────┘
+                       │
+                       │ Tauri IPC
+                       │ Explicit command boundary
+                       ▼
+┌─────────────────────────────────────────────┐
+│              Application Runtime            │
+│                                             │
+│                  Tauri 2                    │
+│                                             │
+│       Commands · Lifecycle · Coordination   │
+└──────────────────────┬──────────────────────┘
+                       │
+                       ▼
+┌─────────────────────────────────────────────┐
+│                 Native Layer                │
+│                                             │
+│                    Rust                     │
+│                                             │
+│  Validation · Filesystem Policy · Identity  │
+│  Hashing · Journal Foundation · Security    │
+└──────────────────────┬──────────────────────┘
+                       │
+                       ▼
+┌─────────────────────────────────────────────┐
+│             Operating System                │
+│                                             │
+│       Filesystem · Native Dialogs           │
+│       Platform APIs · Permissions           │
+└─────────────────────────────────────────────┘
 
-**Создание**
+Architectural Responsibilities
 
-- форматы: ZIP, TAR, TAR.GZ, GZ
-- готовые режимы: без сжатия, быстрое, баланс, максимум
-- тонкая настройка: ползунок уровня 0–9 (0 — без сжатия, 1–3 — быстро, 6 — баланс, 8–9 — максимум)
-- имя архива задаётся вручную; при пустом поле формируется автоматически, расширение — по формату
-- пароль ZIP: профиль ZIP-AES (AES-256), открывается архиваторами с поддержкой AES, например 7-Zip и WinZip
-- «Что сохранить»: исходные даты файлов, структура папок, только отмеченные
-- «Проверять после записи»: каждый файл распаковывается обратно и сверяется по CRC32
-- порядок в списке равен порядку внутри архива, перестановка перетаскиванием
+Presentation Layer
 
-**Готовые архивы**
+The frontend is responsible for rendering the interface, managing user interaction, presenting application state, and communicating with the native runtime through defined interfaces.
 
-- просмотр содержимого с поиском по имени, размерами и признаком шифрования
-- извлечение: один файл, весь текст одним файлом, все изображения, разложить по типам, извлечь всё
-- ввод пароля для защищённых записей
-- кодировка текста и имён: Авто, UTF-8, CP1251, CP866; «Авто» пробует UTF-8, затем CP1251/CP866 и предупреждает, если кодировка угадана
-- «Проверить» — контроль целостности архива; «Склеить ZIP» — объединение нескольких ZIP
+It does not serve as an unrestricted filesystem execution environment.
 
-**Защита при распаковке**
+Application Runtime
 
-- нормализация путей: обход каталогов (ZIP Slip) нейтрализуется, имя сводится к безопасному basename
-- потоковая обработка и контроль фактического объёма распаковки против архивов-бомб
+Tauri 2 provides the application shell and the communication boundary between the WebView and native code.
 
-ZIP открывается везде, включая проводник Windows. TAR.GZ привычен для Linux. GZ сжимает один файл.
+Application commands form an explicit interface through which frontend requests can reach privileged native functionality.
 
-### Конверт
+Native Layer
 
-Защищённый контейнер `.ffenv` с паролем, внутренним сжатием и политикой самоуничтожения. Формат собственный: открывается только FileForge.
+Rust is used for system-level functionality where explicit control over data representation, filesystem interaction, validation, and resource lifecycle is important.
 
-**Создание**
+The native layer is the intended enforcement point for filesystem policies and security-sensitive operations.
 
-- имя контейнера, пароль, сохранение структуры папок и исходных дат
-- внутреннее сжатие 0–9
-- порядок обработки: сначала упаковка и сжатие, затем шифрование
+Operating-System Integration
 
-**Криптография**
+Platform-dependent behavior is isolated behind native integration points. This allows application logic to remain distinct from operating-system-specific implementation details.
 
-- AES-256-GCM: шифрование и аутентификация содержимого
-- случайный ключ содержимого; пароль защищает этот ключ, а не сами данные напрямую (envelope encryption)
-- ключевой материал из пароля выводится через PBKDF2 с солью
-- поблочное шифрование с отдельным nonce для каждого блока
-- AAD: заголовок контейнера и номер блока аутентифицируются, их подмена обнаруживается
+Engineering Principles
 
-**Политики самоуничтожения**
+1. Explicit Trust Boundaries
 
-| Политика | Поведение |
-|---|---|
-| После выхода | доступ прекращается после выхода из просмотра |
-| По таймеру | отсчёт с первого успешного открытия; ползунок, готовые варианты или ручной ввод в секундах, минутах, часах, сутках |
-| После извлечения | доступ прекращается после первого успешно извлечённого файла |
+The WebView and native runtime are treated as separate trust domains.
 
-Политику выбирает автор контейнера, получатель отменить её не может. Предусмотрено и ручное уничтожение сеанса.
+Communication between them is based on explicit application interfaces rather than unrestricted access to native resources.
 
-**Границы самоуничтожения.** Уничтожается сеансовая расшифрованная копия и прекращается доступ к ней; повторное открытие того же файла в текущей сессии блокируется. Исходный файл на диске, уже сохранённые копии, скриншоты и резервные копии не удаляются. Это управление доступом в приложении, а не физическое стирание всех копий данных.
+2. Least Privilege
 
-**Пароль и совместимость**
+Filesystem access should be granted only for the resources required by a particular operation.
 
-- пароль не сохраняется и не восстанавливается; при неудаче проверьте раскладку и Caps Lock
-- содержимое извлекается по одному файлу или сохраняется целиком как ZIP
-- для обмена со сторонними архиваторами используйте ZIP с паролем, а не `.ffenv`
+User-selected resources and destination permissions are handled through controlled platform interfaces.
 
-| Параметр | ZIP-AES | FFENV |
-|---|---|---|
-| Назначение | парольная защита ZIP | собственный защищённый контейнер |
-| Шифрование | AES-256 (профиль ZIP-AES) | AES-256-GCM |
-| Совместимость | 7-Zip, WinZip и другие с поддержкой AES | только FileForge |
-| Контроль подмены | механизмы ZIP-AES | аутентификация GCM, AAD |
-| Самоуничтожение | нет | три политики |
+3. Fail-Closed Execution
 
-### Склейка
+Security-sensitive operations should fail explicitly when required validation, authorization, or integrity conditions cannot be established.
 
-Объединение нескольких текстовых файлов в один документ. Порядок берётся из списка и меняется перетаскиванием.
+A failed validation must not silently transition into an alternative execution path with weaker guarantees.
 
-- подписывать имена файлов: перед фрагментом добавляется строка с именем исходника
-- нумеровать блоки: порядковый номер перед блоком
-- разделитель: пустая строка, перенос строки или линия `---`
-- очистка содержимого: обрезать пробелы по краям строк, убрать пустые строки
-- режим «только отмеченные»; имя результата задаётся отдельно
-- форматы результата: TXT, MD, HTML, JSON, CSV, TSV, XML, YAML, INI, LOG, RTF, SVG, PDF, DOCX, XLSX
+4. Data Integrity
 
-## Управление списком файлов
+File processing is designed around explicit integrity requirements.
 
-- порядковая нумерация: номер соответствует позиции в порядке добавления
-- индивидуальные галочки и массовые действия по отмеченным
-- перемещение перетаскиванием за значок, а также действиями «Выше» и «Ниже»
-- сортировка «Как добавлено / По имени / По размеру» меняет только отображение; фактическая последовательность обработки не меняется
-- ручное перемещение меняет фактический порядок и влияет на архив, конверт и склейку
-- `Delete` — удалить отмеченные, `Ctrl + Z` — вернуть последнее удаление
-- индикатор «Изменено: N» в расширенных настройках и возврат к стандартным значениям
+Relevant mechanisms include:
 
-## Контроль выполнения операций
+- SHA-256 content hashing.
+- File identity and metadata validation.
+- Staging-oriented output design.
+- Explicit operation states.
+- Recovery-oriented journal architecture.
+- Controlled handling of incomplete or ambiguous operations.
 
-Панель прогресса показывает реальные обработанные байты, скорость, процент и текущий этап — не приблизительную оценку.
+5. Separation of Platform Concerns
 
-- **Пауза** — операция приостанавливается
-- **Продолжить** — возобновляется с того же места
-- **Остановить** — операция прерывается, незавершённый результат не выдаётся как готовый
+The application architecture distinguishes product logic from platform-specific filesystem and permission mechanisms.
 
-## Хеш-суммы
+This makes platform integration an explicit engineering concern rather than a collection of implicit assumptions inside the UI.
 
-Отдельный инструмент, вызывается клавишей `H`.
+6. Reproducible Engineering
 
-- алгоритмы: SHA-256 и SHA-1 (SHA-1 — для совместимости со старыми системами)
-- выбор файла из списка, вычисление отпечатка
-- поле эталона: приложение само сообщает, совпало значение или нет
-- копирование результата в буфер обмена
+Build configuration, dependency versions, static verification, automated tests, and release workflows are maintained as part of the project.
 
-Дополнительно SHA-256 считается инкрементально при каждом сохранении и показывается вместе с фактическим именем и объёмом файла.
+The intention is to make engineering decisions inspectable and verification repeatable.
 
-## Настройки и обслуживание
+Security Architecture
 
-| Тема | Описание |
-|---|---|
-| Warm Sand | светлая песочная |
-| Obsidian | тёмная контрастная |
-| Orbital | космическая: звёзды, спутники, орбиты |
+FileForge follows a local-first security model.
 
-Параметры: превью картинок (миниатюры под списком), анимации (звёзды, спутники, переходы, отклик на нажатия), запоминание настроек (тема, параметры инструментов, состояние расширенных блоков, режим списка), порядок показа списка.
+Its design focuses on minimizing unnecessary data exposure and controlling access to local resources.
 
-| Действие | Что делает |
-|---|---|
-| Очистить список | удаляет файлы из списка |
-| Очистить созданные | освобождает память от результатов сессии; сохранённые на диск файлы остаются |
-| Сбросить все настройки | возврат к стандартным значениям |
-| Самодиагностика | 19 проверок криптографии, сжатия и форматов |
-| Руководство и словарь | встроенная документация |
+Key security considerations include:
 
-## Встроенное руководство и словарь
+- No FileForge backend is required for the intended local file-processing workflow.
+- User-controlled content is treated as untrusted input.
+- File extensions and MIME declarations are not considered sufficient proof of file content.
+- Filesystem access is mediated by native application boundaries.
+- Output operations require explicit authorization and validation.
+- Cryptographic operations use authenticated encryption where applicable.
+- Integrity-sensitive state transitions are designed to reject inconsistent states.
+- Ambiguous recovery conditions must not be silently interpreted as successful operations.
 
-Приложение содержит собственную документацию, доступную без интернета: быстрый старт, порядок работы, инструкции по каждому инструменту, порядок обработки файлов, парольная защита и шифрование, форматы архивов, кодировки и переносы строк, приватность, ограничения, частые вопросы.
+Protected Data Containers
 
-Технический словарь с поиском и фильтром по категориям: форматы, сжатие, изображения, целостность, безопасность, шифрование, конверт, текст, обработка, интерфейс, ZIP. Словарь объясняет SHA-256, SHA-1, CRC32, HMAC, AES-CTR, AES-256-GCM, PBKDF2, nonce, AAD, ZIP Slip, ZIP Bomb, Data Descriptor, Extra Field, STORE, DEFLATE, STORED-блок и envelope encryption. Это справочник терминов, а не перечень отдельных пользовательских операций.
+The FileForge product includes a protected-container format based on authenticated encryption.
 
-## Горячие клавиши
+The documented cryptographic design uses:
 
-| Клавиша | Действие |
-|---|---|
-| `1`–`5` | переключение инструментов |
-| `H` | хеш-суммы |
-| `S` | настройки |
-| `/` | переход к поиску |
-| `Esc` | закрыть панель |
-| `Delete` | удалить отмеченные файлы |
-| `Ctrl + Z` | вернуть последнее удаление |
-| `←` `→` `↑` `↓` | движение ползунка в фокусе |
-| `Home` / `End` | ползунок в минимум / максимум |
+- AES-256-GCM for authenticated encryption.
+- PBKDF2 for password-based key derivation.
+- Salt-based key derivation.
+- Authenticated Additional Data (AAD).
+- Per-block nonce handling for chunk-oriented container processing.
 
-## Ресурсы и производительность
+Cryptographic correctness depends on nonce uniqueness, authentication verification, key handling, and correct implementation of the complete container protocol.
 
-Приложение не задаёт искусственных потолков на количество файлов, размер файла, длину текста и число операций. Фактические пределы определяются устройством: оперативной памятью, свободным местом на диске и скоростью процессора.
+Data Integrity and Operation Lifecycle
 
-- упаковка, сжатие, хеширование и сохранение идут потоково: потребление памяти не растёт пропорционально размеру файла
-- декодирование изображения требует размещения кадра в памяти — основной фактор при работе с очень большими картинками
-- криптографические операции и высокие уровни сжатия стоят времени процессора
-- ошибки обработки показываются явно; повреждённый или незавершённый результат не выдаётся как готовый
+Filesystem operations require more than a successful write call.
 
-## Архитектура
+A reliable output workflow must account for:
 
-```
-WebView (единый интерфейс)
-        |
-   мосты команд (единый контракт)
-        |
-Rust-оболочка Tauri 2
-        |
-ff-core: broker | journal | hash | policy | sanitize | platform | shred
-        |
-файловая система      Android: Storage Access Framework
-```
+1. Resource authorization.
+2. Input validation.
+3. Destination validation.
+4. Operation identity.
+5. Controlled staging.
+6. Incremental integrity verification.
+7. Output publication.
+8. Cleanup and recovery.
 
-| Слой | Роль |
-|---|---|
-| ff-core | ядро на Rust: staging-брокер, журнал, хеширование, политика имён и проходов, платформенные операции, безопасное удаление |
-| Tauri-оболочка | команды desktop и Android, изоляция путей, ограниченный пул IO, восстановление после сбоя |
-| Мосты WebView | единый контракт вызовов для обеих платформ, отмена, отсутствие тихого fallback |
-| Kotlin SAF-плагин | доступ к файлам Android через системный пикер, сохранение прав на URI |
+The project includes a SQLite-backed operation-journal foundation with explicit state transitions, append-only event records, schema identity checks, and recovery-planning logic.
 
-## Приватность и жизненный цикл данных
+The journal is designed to support auditable operation state and consistent recovery decisions.
 
-- никаких загрузок на серверы: файлы не покидают устройство
-- никакой телеметрии, рекламы, аналитики и аккаунтов; работа без интернета после установки
-- CSP ограничивает сеть same-origin: `default-src 'self'`, `object-src 'none'`, `frame-ancestors 'none'`, `form-action 'none'`; инлайн-скрипты разрешены только по SHA-256 хешу, пересчитываемому при каждой сборке интерфейса
-- на Android доступ выдаётся через Storage Access Framework: приложение видит только выбранные вами файлы и папки, права на URI сохраняются между запусками
-- на desktop доступ к путям ограничен выданными grant-ами: соседние каталоги недоступны
+This architecture establishes a foundation for transactional file-processing workflows, where an operation's state and the resulting filesystem artifacts must remain consistent.
 
-| Данные | Где живут |
-|---|---|
-| Настройки, тема, параметры инструментов | локальное хранилище WebView приложения |
-| Пароли | не сохраняются |
-| Список файлов и расшифрованное содержимое | оперативная память сеанса |
-| Сохранённые результаты | остаются на диске после очистки сеанса |
+Technology Stack
 
-## Целостность данных
+Component| Technology
+Programming language — native layer| Rust
+Desktop framework| Tauri 2
+Frontend language| TypeScript
+Frontend build system| Vite
+Native serialization| Serde
+Cryptographic hashing| SHA-256
+Operation journal foundation| SQLite
+Frontend testing| Vitest
+Browser automation| Playwright
+Static analysis and formatting| TypeScript, Biome
+Build automation| npm scripts, GitHub Actions
 
-- потоковое сохранение: данные пишутся чанками, размер файла не ограничен объёмом памяти
-- staging + журнал: запись идёт во временный каталог и публикуется только после успешного завершения — при сбое целевой файл не остаётся недозаписанным
-- журнал переживает обрывы: повреждённый хвост карантинится, дозапись продолжается
-- SHA-256 по содержимому считается инкрементально и показывается после каждого сохранения
-- защита имён: только basename, нейтрализация обхода каталогов, удаление завершающих точек и пробелов Windows
-- конкурентная публикация не перезаписывает чужой целевой файл
-- CRC32-сверка записей архива при включённой проверке после записи
+Dependency versions are maintained in the project manifests and lockfiles.
 
-## Качество и тесты
+Repository Structure
 
-Два независимых уровня проверки.
+fileforge-desktop/
+│
+├── src/
+│   ├── Application interface
+│   ├── Product modules
+│   ├── UI components
+│   └── Frontend logic
+│
+├── src-tauri/
+│   ├── Rust application entry points
+│   ├── Tauri configuration
+│   ├── Native command integration
+│   └── Platform runtime configuration
+│
+├── desktop/
+│   └── Desktop-specific components
+│
+├── docs/
+│   └── Architecture and engineering documentation
+│
+├── tests/
+│   └── Automated tests
+│
+├── e2e/
+│   └── End-to-end scenarios
+│
+├── scripts/
+│   └── Verification and development automation
+│
+├── .github/
+│   └── CI workflows
+│
+├── package.json
+├── package-lock.json
+├── vite.config.ts
+├── vite.desktop.config.ts
+└── README.md
 
-| Уровень | Количество | Область |
-|---|---|---|
-| Rust workspace | 31 | файловые операции, журнал, политика, хеши, оболочка |
-| Встроенная самодиагностика | 19 | криптография, сжатие, форматы, порядок |
+Development Environment
 
-### Rust workspace — 31 тест
+Requirements
 
-| Модуль | Тестов | Что защищает |
-|---|---|---|
-| broker | 7 | эксклюзивное создание staging, отказ от чужого каталога, запрет выхода за корень, конкурентная публикация без перезаписи, очистка при конфликте |
-| journal | 5 | жизненный цикл append/read/recovery/shred, сериализация параллельных дозаписей, карантин повреждённого хвоста, отказ молча игнорировать битую запись |
-| platform | 4 | удаление по handle, защита DACL staging от наследования, честные сообщения об ошибках ФС |
-| sanitize | 3 | basename-only, нейтрализация обхода каталогов, завершающие точки и пробелы Windows |
-| hash | 2 | эталонный вектор SHA-256, совпадение потокового и блочного хеша |
-| policy | 2 | границы числа проходов, границы таймера |
-| shred | 2 | отказ при неверном числе проходов, удаление обычного файла |
-| fs_commands | 6 | ограниченный пул IO, каталог не открывается как read-handle, grant на потомка но не на соседа, отказ без grant, чтение оригинала после подмены пути, лимит обхода каталога |
+The current development configuration specifies:
 
-### Встроенная самодиагностика — 19 проверок
+- Node.js ">= 24.22.3"
+- npm ">= 11.19.1"
+- Rust "1.92+"
+- Tauri 2 system prerequisites for the target operating system.
 
-Запускается из настроек и прогоняется прямо в приложении на официальных векторах NIST, FIPS и RFC плюс сквозные тесты форматов:
-
-- AES-128 FIPS-197; AES-GCM NIST #1 и #2; AES-GCM AAD и обнаружение подмены
-- SHA-256 и SHA-1 на векторе «abc»; PBKDF2 RFC 6070; CRC32 «123456789»
-- DEFLATE на уровнях 0/6/9 и на большом чанке
-- ZIP: сжатый round-trip с CRC, STORE байт-в-байт, ZIP-AES с верным и неверным паролем
-- Конверт: round-trip с паролем и без пароля; TAR + GZ round-trip
-- сохранение порядка; отсутствие лимита на 300 файлов; отклонение zip-slip
-
-### Release gates (выполнено локально перед публикацией)
-
-| Гейт | Инструмент | Результат |
-|---|---|---|
-| Форматирование | cargo fmt --all --check | ✅ |
-| Lint ядра и оболочки | cargo clippy --workspace --all-targets -- -D warnings | ✅ |
-| Unit-тесты (31) | cargo test --workspace | ✅ |
-| Контракт мостов WebView | node tests/bridge-contract.mjs | ✅ |
-| Preflight-аудит проекта | python scripts/check-project.py | ✅ |
-| CSP: хеш инлайн-скриптов | python scripts/make-csp.py | ✅ |
-| Windows-установщик | реальная установка NSIS | ✅ |
-| Android | запуск на физическом устройстве | ✅ |
-
-Контракт мостов покрывает streaming save, порядок, пустой ввод, отмену, отсутствие тихого fallback, отмену чтения и dry-run восстановления.
-
-## Стек и версии
-
-| Компонент | Версия |
-|---|---|
-| Приложение | 0.7.0 |
-| ff-core | 0.2.0 |
-| Tauri | 2.x |
-| Rust | stable (закреплён скриптом pin-toolchain.ps1) |
-| Node.js | 20+ |
-| Android NDK | 27.2.12479018 |
-| Android minSdk | 24 (Android 7.0) |
-| Gradle | 9.9.2 |
-| Подпись APK | RSA-4096, SHA384withRSA |
-
-## Сборка из исходников
-
-Требования: Rust (stable), Node.js 20+; для Android — Android SDK, NDK 27.2.12479018, JDK.
-
-```bash
-cd desktop
-npm install
-```
-
-Windows:
-
-```bash
-powershell -File scripts/prepare-ui.ps1
-python scripts/make-csp.py --apply
-npx tauri build
-```
-
-Результат: `target/release/bundle/nsis/` и `target/release/bundle/msi/`.
-
-Android:
-
-```bash
-powershell -File scripts/sync-android-src.ps1
-npx tauri android build --apk
-```
-
-Kotlin-плагин SAF и ресурсы иконок лежат в `desktop/android-src/` и копируются в генерируемый проект скриптом `sync-android-src.ps1`. Сам `app/gen/` в репозиторий не входит — он воспроизводится из исходников.
-
-Проверки:
-
-```bash
-cargo fmt --all --check
-cargo clippy --workspace --all-targets -- -D warnings
-cargo test --workspace
-npm run test:bridges
-python scripts/check-project.py
-```
-
-## CI/CD
-
-Конвейер `release.yml` собирает Windows-установщик (NSIS и MSI) и прикрепляет его к релизу на каждый тег `v*`. Android-APK подписывается локальным release-ключом: ключ не хранится в репозитории и не передаётся в CI.
-
-## Структура репозитория
-
-```
-prototype/            исходный одностраничный интерфейс
-desktop/crates/       ff-core — ядро на Rust
-desktop/app/          Tauri-оболочка, команды desktop и Android
-desktop/android-src/  Kotlin SAF-плагин и адаптивные иконки
-desktop/ui/           мосты WebView (desktop / android)
-desktop/scripts/      сборка, CSP, аудит, релизные проверки
-desktop/tests/        контракт мостов
-.github/workflows/    CI: автосборка Windows по тегу
-```
-
-## Скрипты
-
-| Скрипт | Назначение |
-|---|---|
-| prepare-ui.ps1 | сборка интерфейса и внедрение мостов |
-| make-csp.py | расчёт SHA-256 инлайн-скриптов и запись CSP в конфиг |
-| sync-android-src.ps1 | перенос Kotlin-плагина и иконок в Android-проект |
-| make-icons.ps1 | генерация иконок приложения |
-| check-project.py | preflight-аудит проекта |
-| pin-toolchain.ps1 | закрепление версии Rust-тулчейна |
-| prepare-lockfiles.ps1 | подготовка lock-файлов для воспроизводимой сборки |
-| configure-bundle.ps1 | настройка параметров бандла |
-| release-prep.ps1 | подготовка релиза |
-| verify-release.py | верификация релизных артефактов |
-| checksums.ps1 | контрольные суммы артефактов |
-| sbom.py | состав компонентов сборки |
-| run-local-audit.py | локальный аудит |
-
-## Совместимость форматов
-
-Ориентир из встроенной справки приложения.
-
-| Формат | Где открывается | Назначение |
-|---|---|---|
-| ZIP | Windows, macOS, Android, 7-Zip | универсальный обмен |
-| TAR | 7-Zip, Linux, macOS | упаковка без сжатия |
-| TAR.GZ | 7-Zip, Linux, macOS | Linux-окружение |
-| GZ | 7-Zip, Linux | сжатие одного файла |
-| FFENV | только FileForge | защищённые данные |
-| PDF | браузеры, Acrobat | печать и отправка |
-| DOCX | Word, LibreOffice, Google Docs | редактируемые документы |
-| XLSX | Excel, LibreOffice, Google Sheets | таблицы |
-| CSV | Excel, текстовые редакторы | обмен таблицами |
-| WebP | современные браузеры, Android | компактные изображения |
-| JPEG | широкая поддержка | совместимость |
-| PNG | широкая поддержка | графика и прозрачность |
-| BMP | Windows и старые программы | совместимость |
-
-## История версий
-
-### 0.7.0
-
-- Android-приложение: SAF-доступ к файлам и папкам, чтение и запись чанками по 1 МиБ
-- сохранение прав на выбранные URI между запусками
-- инкрементальный SHA-256 при сохранении
-- мобильная вёрстка под узкие экраны, адаптивные иконки запуска
-- собственный release-ключ подписи APK
-- CI: автосборка Windows-установщика по тегу
-
-### 0.6.0
-
-- ядро на Rust: брокер staging, журнал, хеширование, политика имён
-- Tauri-оболочка для Windows, потоковое сохранение с журналом
-- релизный инструментарий: NSIS и MSI, контрольные суммы, верификация
-
-## Лицензия
-
-MIT © ismagilov99. Полный исходный код и инженерная документация открыты в этом репозитории. См. [LICENSE](LICENSE).
+Windows development additionally requires the native build dependencies specified by the Tauri toolchain.
+
+Install Dependencies
+
+npm ci
+
+Run Desktop Development Environment
+
+npm run desktop:dev
+
+Build Desktop Application
+
+npm run desktop:build
+
+Frontend Development Server
+
+npm run dev
+
+Verification and Quality
+
+The repository provides dedicated verification commands for frontend correctness, static analysis, tests, and Desktop-specific source checks.
+
+Type Checking
+
+npm run typecheck
+
+Linting
+
+npm run lint
+
+Unit Tests
+
+npm test
+
+Desktop Static Verification
+
+npm run verify:desktop-static
+
+Integrated Verification
+
+npm run verify
+
+Verification is organized around explicit checks rather than relying exclusively on successful compilation.
+
+The project includes checks for source consistency, UI structure, visual assets, operation-journal behavior, and application-specific contracts.
+
+Actual verification results should be associated with the relevant commit, toolchain, and execution environment.
+
+Build and Release
+
+Desktop packaging is managed through the Tauri build system.
+
+The repository includes configuration for Windows installer targets and automation for project verification.
+
+Release artifacts and their supported platforms should be taken from the corresponding published release.
+
+"View Desktop Releases" (https://github.com/ismagilov99/fileforge-desktop/releases)
+
+Project Status
+
+FileForge Desktop is under active development.
+
+The current development branch is focused on consolidating the native application architecture, filesystem security boundaries, operation-state management, and platform integration.
+
+The project is being developed with an emphasis on correctness, explicit security contracts, and reproducible verification.
+
+Related Projects
+
+- "FileForge Web" (https://github.com/ismagilov99/fileforge) — browser implementation of the FileForge product.
+- "FileForge Web Application" (https://ismagilov99.github.io/fileforge/) — live web application.
+- "FileForge Desktop Releases" (https://github.com/ismagilov99/fileforge-desktop/releases) — published desktop builds.
+- "Issues" (https://github.com/ismagilov99/fileforge-desktop/issues) — project issues and development discussions.
+
+License
+
+FileForge Desktop is distributed under the MIT License, subject to the licensing terms of individual components where applicable.
+
+See "LICENSE" (LICENSE) for details.
