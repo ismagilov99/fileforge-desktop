@@ -1,359 +1,313 @@
 FileForge Desktop
 
-A local-first file processing environment built with Rust and Tauri 2.
+Локальная среда для работы с файлами на базе Rust и Tauri 2
 
-FileForge Desktop is a native desktop implementation of the FileForge product ecosystem, designed around local data processing, controlled filesystem access, and a clearly separated application architecture.
+FileForge Desktop — настольное приложение для обработки файлов, построенное на принципах локального выполнения операций, контролируемого доступа к файловой системе и разделения ответственности между пользовательским интерфейсом и системным уровнем.
 
-The project combines a TypeScript-based user interface with a Rust application layer and the Tauri 2 runtime. Its architecture is designed to establish an explicit boundary between the presentation layer and privileged operating-system operations.
+Проект развивает экосистему FileForge, объединяя функциональную модель веб-версии с возможностями нативного приложения.
 
-Core principles: Local-first · Native execution · Explicit trust boundaries · Data integrity · Fail-closed security
+В основе архитектуры — TypeScript, Vite, Tauri 2 и Rust. Такой подход позволяет отделить пользовательский интерфейс от системных операций, централизовать контроль доступа к локальным ресурсам и формировать самостоятельный слой платформенной интеграции.
 
-"Web Application" (https://ismagilov99.github.io/fileforge/) · "Web Source Code" (https://github.com/ismagilov99/fileforge) · "Desktop Releases" (https://github.com/ismagilov99/fileforge-desktop/releases) · "Repository" (https://github.com/ismagilov99/fileforge-desktop)
+Ключевые принципы: локальная обработка данных · нативная интеграция · минимальные привилегии · целостность данных · изоляция компонентов · отказоустойчивость.
 
 ---
 
-Project Overview
+Ссылки
 
-FileForge provides a unified environment for common file-processing workflows, including image conversion, document generation, archive operations, protected containers, and text composition.
+- "Веб-версия FileForge" (https://github.com/ismagilov99/fileforge)
+- "Исходный код Desktop" (https://github.com/ismagilov99/fileforge-desktop)
+- "Релизы и сборки" (https://github.com/ismagilov99/fileforge-desktop/releases)
+- "Документация проекта" (https://github.com/ismagilov99/fileforge-desktop/tree/main/docs)
+- "Сообщить об ошибке" (https://github.com/ismagilov99/fileforge-desktop/issues)
 
-The Desktop implementation extends this product model beyond the browser environment by introducing a native application runtime and a dedicated system integration layer.
+---
 
-Unlike a conventional browser application, a desktop application must account for operating-system permissions, filesystem identity, concurrent operations, application lifecycle, and reliable output publication.
+1. Концепция проекта
 
-FileForge Desktop is designed with these concerns as architectural responsibilities rather than incidental implementation details.
+FileForge предназначен для объединения повседневных операций с файлами в единой рабочей среде.
 
-The project follows a local-first model: user data is intended to remain on the user's device, and file operations are designed around local execution.
+Вместо набора независимых утилит проект развивает общую систему обработки данных с едиными принципами взаимодействия, управления операциями и контроля результатов.
 
-Product Ecosystem
+Продуктовая модель охватывает несколько направлений:
 
-FileForge consists of two related implementations:
+- Изображения — преобразование графических форматов и настройка параметров результата.
+- Текст и документы — обработка текстовых данных и создание файлов различных форматов.
+- Архивы — создание, извлечение и проверка архивных данных.
+- Защищённые контейнеры — работа с зашифрованными данными и парольной защитой.
+- Объединение файлов — композиция нескольких текстовых источников в единый документ.
 
-Implementation| Technology| Purpose
-FileForge Web| TypeScript, Vite| Browser-based file utilities
-FileForge Desktop| Rust, Tauri 2, TypeScript| Native desktop application and system integration
+Общая функциональная модель развивается в веб- и настольной версиях. Desktop-реализация дополнительно учитывает особенности операционной системы, файловых разрешений и нативного исполнения.
 
-Both implementations share the same product direction while operating in different runtime environments.
+2. Архитектура
 
-The Desktop implementation introduces native capabilities and platform-specific integration without treating the browser runtime as a substitute for operating-system-level functionality.
+Архитектура FileForge Desktop строится вокруг разделения пользовательского интерфейса, прикладного уровня, нативных компонентов и механизмов операционной системы.
 
-Core Capabilities
+Каждый уровень имеет собственную область ответственности. Такое разделение упрощает сопровождение системы, ограничивает область воздействия отдельных компонентов и позволяет независимо развивать платформенную интеграцию.
 
-The product is organized around five functional areas.
+Пользовательский интерфейс
 
-Module| Description
-Image Processing| Image format conversion, output configuration, and image processing workflows.
-Text & Documents| Generation of files from text and structured content across multiple document formats.
-Archive Management| Archive creation, extraction, integrity verification, and archive-related workflows.
-Protected Containers| Password-protected data containers using authenticated encryption.
-Text Composition| Combining multiple text sources into a single output with configurable ordering and separators.
+TypeScript · Vite
 
-The functional model is shared with the FileForge ecosystem. Native execution and platform-dependent operations are implemented through the Desktop architecture.
+Отвечает за визуальное представление приложения и взаимодействие с пользователем.
 
-Architecture
+Основные задачи:
 
-FileForge Desktop uses a layered architecture that separates presentation, application orchestration, native execution, and operating-system integration.
+- отображение инструментов и рабочих областей;
+- управление пользовательскими настройками;
+- представление состояния операций;
+- обработка пользовательского ввода;
+- взаимодействие с прикладным уровнем через определённые интерфейсы.
 
-┌─────────────────────────────────────────────┐
-│               Presentation Layer            │
-│                                             │
-│              TypeScript · Vite              │
-│                                             │
-│     UI · Navigation · User Interaction      │
-└──────────────────────┬──────────────────────┘
-                       │
-                       │ Tauri IPC
-                       │ Explicit command boundary
-                       ▼
-┌─────────────────────────────────────────────┐
-│              Application Runtime            │
-│                                             │
-│                  Tauri 2                    │
-│                                             │
-│       Commands · Lifecycle · Coordination   │
-└──────────────────────┬──────────────────────┘
-                       │
-                       ▼
-┌─────────────────────────────────────────────┐
-│                 Native Layer                │
-│                                             │
-│                    Rust                     │
-│                                             │
-│  Validation · Filesystem Policy · Identity  │
-│  Hashing · Journal Foundation · Security    │
-└──────────────────────┬──────────────────────┘
-                       │
-                       ▼
-┌─────────────────────────────────────────────┐
-│             Operating System                │
-│                                             │
-│       Filesystem · Native Dialogs           │
-│       Platform APIs · Permissions           │
-└─────────────────────────────────────────────┘
+Пользовательский интерфейс отделён от привилегированных системных операций.
 
-Architectural Responsibilities
+Прикладной уровень
 
-Presentation Layer
+Tauri 2
 
-The frontend is responsible for rendering the interface, managing user interaction, presenting application state, and communicating with the native runtime through defined interfaces.
+Выступает связующим звеном между интерфейсом и нативной частью приложения.
 
-It does not serve as an unrestricted filesystem execution environment.
+Его область ответственности включает:
 
-Application Runtime
+- управление жизненным циклом приложения;
+- организацию взаимодействия через IPC;
+- маршрутизацию команд;
+- интеграцию с системными возможностями;
+- управление границами доступа между компонентами.
 
-Tauri 2 provides the application shell and the communication boundary between the WebView and native code.
+Взаимодействие между WebView и нативной частью проектируется как явный контракт, а не как неограниченный доступ к системным ресурсам.
 
-Application commands form an explicit interface through which frontend requests can reach privileged native functionality.
+Нативный уровень
 
-Native Layer
+Rust
 
-Rust is used for system-level functionality where explicit control over data representation, filesystem interaction, validation, and resource lifecycle is important.
+Предназначен для системной логики и компонентов, которым необходим контролируемый доступ к возможностям операционной системы.
 
-The native layer is the intended enforcement point for filesystem policies and security-sensitive operations.
+Ключевые направления:
 
-Operating-System Integration
+- проверка входных данных;
+- политики доступа к файловой системе;
+- идентификация файлов и ресурсов;
+- контроль целостности;
+- криптографические механизмы;
+- управление состоянием файловых операций;
+- платформенная интеграция.
 
-Platform-dependent behavior is isolated behind native integration points. This allows application logic to remain distinct from operating-system-specific implementation details.
+Rust используется как основа для системных компонентов, где важны безопасность работы с памятью, предсказуемость поведения и явное управление ошибками.
 
-Engineering Principles
+Уровень операционной системы
 
-1. Explicit Trust Boundaries
+Обеспечивает взаимодействие приложения с локальной средой пользователя.
 
-The WebView and native runtime are treated as separate trust domains.
+В эту область входят:
 
-Communication between them is based on explicit application interfaces rather than unrestricted access to native resources.
+- файловая система;
+- системные диалоговые окна;
+- механизмы разрешений;
+- платформенные API;
+- операции чтения и записи файлов.
 
-2. Least Privilege
+Платформенная специфика изолируется от общей прикладной логики.
 
-Filesystem access should be granted only for the resources required by a particular operation.
+3. Принципы проектирования
 
-User-selected resources and destination permissions are handled through controlled platform interfaces.
+Разделение ответственности
 
-3. Fail-Closed Execution
+Каждый компонент получает ограниченную область ответственности.
 
-Security-sensitive operations should fail explicitly when required validation, authorization, or integrity conditions cannot be established.
+Интерфейс не должен самостоятельно реализовывать привилегированные системные операции. Системная логика, в свою очередь, не должна зависеть от деталей визуального представления.
 
-A failed validation must not silently transition into an alternative execution path with weaker guarantees.
+Это снижает связанность компонентов и упрощает изменение отдельных частей системы.
 
-4. Data Integrity
+Минимальные привилегии
 
-File processing is designed around explicit integrity requirements.
+Доступ к локальным ресурсам должен соответствовать конкретной задаче.
 
-Relevant mechanisms include:
+Приложение ориентируется на явное предоставление доступа пользователем и контролируемое использование системных разрешений.
 
-- SHA-256 content hashing.
-- File identity and metadata validation.
-- Staging-oriented output design.
-- Explicit operation states.
-- Recovery-oriented journal architecture.
-- Controlled handling of incomplete or ambiguous operations.
+Явные границы доверия
 
-5. Separation of Platform Concerns
+WebView и нативный runtime рассматриваются как отдельные области исполнения.
 
-The application architecture distinguishes product logic from platform-specific filesystem and permission mechanisms.
+Переход между ними организуется через определённые интерфейсы. Проверка параметров и полномочий должна выполняться на границе привилегированного уровня.
 
-This makes platform integration an explicit engineering concern rather than a collection of implicit assumptions inside the UI.
+Безопасность по умолчанию
 
-6. Reproducible Engineering
+Для чувствительных операций используется принцип отказа при невозможности подтвердить необходимые условия.
 
-Build configuration, dependency versions, static verification, automated tests, and release workflows are maintained as part of the project.
+Ошибки проверки, неоднозначное состояние ресурса и нарушения целостности не должны приводить к незаметному переходу на менее защищённый сценарий.
 
-The intention is to make engineering decisions inspectable and verification repeatable.
+Контроль целостности
 
-Security Architecture
+Для работы с файлами важны не только корректность результата, но и возможность определить, к какому ресурсу относится операция и в каком состоянии она находится.
 
-FileForge follows a local-first security model.
+В проекте используются и развиваются механизмы проверки идентичности ресурсов, контрольных сумм и учёта состояния операций.
 
-Its design focuses on minimizing unnecessary data exposure and controlling access to local resources.
+Предсказуемость операций
 
-Key security considerations include:
+Операции с файлами рассматриваются как последовательности состояний, а не как отдельные вызовы записи или чтения.
 
-- No FileForge backend is required for the intended local file-processing workflow.
-- User-controlled content is treated as untrusted input.
-- File extensions and MIME declarations are not considered sufficient proof of file content.
-- Filesystem access is mediated by native application boundaries.
-- Output operations require explicit authorization and validation.
-- Cryptographic operations use authenticated encryption where applicable.
-- Integrity-sensitive state transitions are designed to reject inconsistent states.
-- Ambiguous recovery conditions must not be silently interpreted as successful operations.
+Это позволяет формировать основу для контролируемого выполнения, отмены, очистки временных данных и восстановления после прерываний.
 
-Protected Data Containers
+4. Работа с данными и целостность
 
-The FileForge product includes a protected-container format based on authenticated encryption.
+Работа с файловой системой требует отдельного внимания к идентификации ресурсов, проверке входных данных и управлению результатами.
 
-The documented cryptographic design uses:
+В архитектуре FileForge предусмотрены следующие инженерные механизмы:
 
-- AES-256-GCM for authenticated encryption.
-- PBKDF2 for password-based key derivation.
-- Salt-based key derivation.
-- Authenticated Additional Data (AAD).
-- Per-block nonce handling for chunk-oriented container processing.
+- SHA-256 для вычисления контрольных сумм;
+- валидация параметров и структуры входных данных;
+- проверка идентичности файловых ресурсов;
+- организация временной области для обработки;
+- явное представление состояний операций;
+- журналирование событий;
+- проектирование механизмов очистки и восстановления.
 
-Cryptographic correctness depends on nonce uniqueness, authentication verification, key handling, and correct implementation of the complete container protocol.
+Отдельное направление — журнал операций на базе SQLite.
 
-Data Integrity and Operation Lifecycle
+Его модель предусматривает строгую машину состояний, последовательность событий, идентификацию схемы и логику анализа состояния при восстановлении.
 
-Filesystem operations require more than a successful write call.
+Цель такого подхода — обеспечить прослеживаемость жизненного цикла файловых операций и создать основу для согласованности состояния приложения с результатами работы файловой системы.
 
-A reliable output workflow must account for:
+5. Безопасность
 
-1. Resource authorization.
-2. Input validation.
-3. Destination validation.
-4. Operation identity.
-5. Controlled staging.
-6. Incremental integrity verification.
-7. Output publication.
-8. Cleanup and recovery.
+Безопасность рассматривается как свойство архитектуры, а не как отдельная функция интерфейса.
 
-The project includes a SQLite-backed operation-journal foundation with explicit state transitions, append-only event records, schema identity checks, and recovery-planning logic.
+Основные направления проектирования:
 
-The journal is designed to support auditable operation state and consistent recovery decisions.
+- локальная обработка пользовательских данных;
+- отсутствие необходимости передавать файлы на сервер FileForge для локальных сценариев;
+- проверка содержимого файлов, а не только их расширений;
+- контроль доступа к системным ресурсам;
+- обработка пользовательских данных как недоверенного ввода;
+- проверка целостности результатов;
+- ограничение привилегированных операций;
+- безопасная обработка ошибок и неоднозначных состояний.
 
-This architecture establishes a foundation for transactional file-processing workflows, where an operation's state and the resulting filesystem artifacts must remain consistent.
+Особое внимание уделяется операциям с архивами и другими сложными форматами, поскольку они требуют проверки структуры, путей, содержимого и потенциально опасных входных данных.
 
-Technology Stack
+6. Криптографические механизмы
 
-Component| Technology
-Programming language — native layer| Rust
-Desktop framework| Tauri 2
-Frontend language| TypeScript
-Frontend build system| Vite
-Native serialization| Serde
-Cryptographic hashing| SHA-256
-Operation journal foundation| SQLite
-Frontend testing| Vitest
-Browser automation| Playwright
-Static analysis and formatting| TypeScript, Biome
-Build automation| npm scripts, GitHub Actions
+В продуктовой модели FileForge предусмотрена работа с защищёнными контейнерами.
 
-Dependency versions are maintained in the project manifests and lockfiles.
+Криптографическая схема FFENV основана на следующих механизмах:
 
-Repository Structure
+- AES-256-GCM — аутентифицированное шифрование;
+- PBKDF2 — получение ключевого материала из пароля;
+- соль для процесса выработки ключа;
+- AAD — аутентификация служебных данных;
+- блочная организация обработки данных;
+- отдельная обработка параметров nonce для блоков.
 
-fileforge-desktop/
-│
-├── src/
-│   ├── Application interface
-│   ├── Product modules
-│   ├── UI components
-│   └── Frontend logic
-│
-├── src-tauri/
-│   ├── Rust application entry points
-│   ├── Tauri configuration
-│   ├── Native command integration
-│   └── Platform runtime configuration
-│
-├── desktop/
-│   └── Desktop-specific components
-│
-├── docs/
-│   └── Architecture and engineering documentation
-│
-├── tests/
-│   └── Automated tests
-│
-├── e2e/
-│   └── End-to-end scenarios
-│
-├── scripts/
-│   └── Verification and development automation
-│
-├── .github/
-│   └── CI workflows
-│
-├── package.json
-├── package-lock.json
-├── vite.config.ts
-├── vite.desktop.config.ts
-└── README.md
+Корректность такой схемы определяется не только выбранными алгоритмами, но и правильностью реализации протокола, уникальностью nonce, проверкой аутентичности и безопасным управлением ключевым материалом.
 
-Development Environment
+7. Технологический стек
 
-Requirements
+Основные технологии проекта:
 
-The current development configuration specifies:
+- Rust — системная логика и нативные компоненты.
+- Tauri 2 — настольная оболочка и взаимодействие с платформенными возможностями.
+- TypeScript — прикладная логика пользовательского интерфейса.
+- Vite — сборка и инструменты фронтенд-разработки.
+- SQLite — основа модели журнала операций.
+- Serde — сериализация и обмен структурированными данными.
+- Vitest — тестирование JavaScript и TypeScript-компонентов.
+- Playwright — автоматизация пользовательских сценариев.
+- Biome — статический анализ и форматирование кода.
+- GitHub Actions — автоматизация процессов разработки.
 
-- Node.js ">= 24.22.3"
-- npm ">= 11.19.1"
-- Rust "1.92+"
-- Tauri 2 system prerequisites for the target operating system.
+Версии инструментов и зависимостей определяются конфигурационными файлами проекта.
 
-Windows development additionally requires the native build dependencies specified by the Tauri toolchain.
+8. Организация исходного кода
 
-Install Dependencies
+Структура репозитория разделяет интерфейс, нативную часть, документацию и инструменты разработки.
+
+Основные директории:
+
+- "src/" — пользовательский интерфейс и прикладная логика.
+- "src-tauri/" — конфигурация Tauri и нативная часть приложения.
+- "desktop/" — компоненты, относящиеся к настольной реализации.
+- "docs/" — техническая документация и архитектурные материалы.
+- "tests/" — автоматизированные тесты.
+- "e2e/" — сценарии сквозного тестирования.
+- "scripts/" — инструменты проверки, сборки и автоматизации.
+- "public/" — статические ресурсы.
+- ".github/" — конфигурация GitHub и автоматизированных процессов.
+
+Такое разделение помогает поддерживать границы между продуктовым кодом, платформенной интеграцией и инженерной инфраструктурой.
+
+9. Разработка
+
+Требования к окружению
+
+Для разработки используются:
+
+- Node.js 24.22.3 или новее в пределах заданных требований проекта;
+- npm 11.19.1 или новее;
+- Rust 1.92.0;
+- системные зависимости, необходимые для сборки Tauri 2 на целевой платформе.
+
+Установка зависимостей
 
 npm ci
 
-Run Desktop Development Environment
+Запуск Desktop-приложения
 
 npm run desktop:dev
 
-Build Desktop Application
+Сборка Desktop-приложения
 
 npm run desktop:build
 
-Frontend Development Server
-
-npm run dev
-
-Verification and Quality
-
-The repository provides dedicated verification commands for frontend correctness, static analysis, tests, and Desktop-specific source checks.
-
-Type Checking
-
-npm run typecheck
-
-Linting
-
-npm run lint
-
-Unit Tests
-
-npm test
-
-Desktop Static Verification
+Проверка статической части Desktop
 
 npm run verify:desktop-static
 
-Integrated Verification
+Проверка типов
 
-npm run verify
+npm run typecheck
 
-Verification is organized around explicit checks rather than relying exclusively on successful compilation.
+Проверка кода
 
-The project includes checks for source consistency, UI structure, visual assets, operation-journal behavior, and application-specific contracts.
+npm run lint
 
-Actual verification results should be associated with the relevant commit, toolchain, and execution environment.
+Запуск тестов
 
-Build and Release
+npm test
 
-Desktop packaging is managed through the Tauri build system.
+10. Контроль качества
 
-The repository includes configuration for Windows installer targets and automation for project verification.
+В проекте используются отдельные механизмы проверки исходного кода, поведения компонентов и целостности инженерной инфраструктуры.
 
-Release artifacts and their supported platforms should be taken from the corresponding published release.
+Проверки организованы по нескольким направлениям:
 
-"View Desktop Releases" (https://github.com/ismagilov99/fileforge-desktop/releases)
+- корректность структуры исходных данных;
+- проверка типов;
+- статический анализ;
+- модульные и интеграционные тесты;
+- проверка обработки файлов;
+- проверка ZIP-операций;
+- тестирование модели журнала операций;
+- проверка визуальных ресурсов;
+- сквозное тестирование пользовательских сценариев;
+- аудит зависимостей.
 
-Project Status
+Для воспроизводимости используются закреплённые версии зависимостей и автоматизированные команды проверки.
 
-FileForge Desktop is under active development.
+11. Статус разработки
 
-The current development branch is focused on consolidating the native application architecture, filesystem security boundaries, operation-state management, and platform integration.
+FileForge Desktop находится в стадии активной разработки.
 
-The project is being developed with an emphasis on correctness, explicit security contracts, and reproducible verification.
+Текущий этап сосредоточен на развитии нативной архитектуры приложения, интеграции системного уровня, модели безопасности файловых операций и механизмов управления состоянием.
 
-Related Projects
+Основная цель разработки — сформировать целостную настольную реализацию FileForge с согласованными интерфейсами между пользовательским, прикладным и нативным уровнями.
 
-- "FileForge Web" (https://github.com/ismagilov99/fileforge) — browser implementation of the FileForge product.
-- "FileForge Web Application" (https://ismagilov99.github.io/fileforge/) — live web application.
-- "FileForge Desktop Releases" (https://github.com/ismagilov99/fileforge-desktop/releases) — published desktop builds.
-- "Issues" (https://github.com/ismagilov99/fileforge-desktop/issues) — project issues and development discussions.
+12. Лицензия
 
-License
+Проект распространяется на условиях лицензии MIT. Для отдельных компонентов могут действовать собственные лицензионные условия.
 
-FileForge Desktop is distributed under the MIT License, subject to the licensing terms of individual components where applicable.
+Подробности находятся в файлах "LICENSE" и "LICENSE.desktop-addon".
 
-See "LICENSE" (LICENSE) for details.
+---
+
+FileForge Desktop
+Локальная обработка. Контролируемый доступ. Нативная архитектура.
