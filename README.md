@@ -11,7 +11,7 @@ FileForge Desktop проектировался не как набор незав
 Локальное исполнение · Нативное ядро · Контроль целостности · Минимальные привилегии · Потоковая обработка · Криптографическая защита
 
 "Скачать FileForge Desktop v0.7.0" (https://github.com/ismagilov99/fileforge-desktop/releases/tag/v0.7.0)
-
+ 
 "Исходный код" (https://github.com/ismagilov99/fileforge-desktop) · "Веб-версия FileForge" (https://ismagilov99.github.io/fileforge/) · "История изменений" (CHANGELOG.md)
 
 ---
